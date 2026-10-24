@@ -11,16 +11,13 @@ final class VideoEncoder {
     private let width: Int
     private let height: Int
     private let fps: Int
+    private(set) var usingHardware = false
     var onPackets: (([Packet]) -> Void)?
     var onError: ((String) -> Void)?
 
     init(width: Int, height: Int, quality: Quality) throws {
         self.width = width; self.height = height; self.fps = quality.fps
-        let status = VTCompressionSessionCreate(allocator: kCFAllocatorDefault, width: Int32(width), height: Int32(height),
-            codecType: kCMVideoCodecType_H264,
-            encoderSpecification: [kVTVideoEncoderSpecification_RequireHardwareAcceleratedVideoEncoder: true] as CFDictionary,
-            imageBufferAttributes: nil, compressedDataAllocator: nil,
-            outputCallback: { refcon, _, status, flags, sample in
+        let callback: VTCompressionOutputCallback = { refcon, _, status, flags, sample in
                 guard let refcon = refcon else { return }
                 let encoder = Unmanaged<VideoEncoder>.fromOpaque(refcon).takeUnretainedValue()
                 guard status == noErr, !flags.contains(.frameDropped), let sample = sample else {
@@ -29,8 +26,21 @@ final class VideoEncoder {
                     return
                 }
                 encoder.output(sample)
-            }, refcon: Unmanaged.passUnretained(self).toOpaque(), compressionSessionOut: &session)
-        guard status == noErr, let session = session else { throw LinkError.message("Hardware H.264 encoding is unavailable (\(status)).") }
+            }
+        func create(hardware: Bool) -> OSStatus {
+            let specification = hardware ? [kVTVideoEncoderSpecification_RequireHardwareAcceleratedVideoEncoder: true] :
+                [kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder: false]
+            return VTCompressionSessionCreate(allocator: kCFAllocatorDefault, width: Int32(width), height: Int32(height),
+                codecType: kCMVideoCodecType_H264, encoderSpecification: specification as CFDictionary,
+                imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: callback,
+                refcon: Unmanaged.passUnretained(self).toOpaque(), compressionSessionOut: &session)
+        }
+        var status = create(hardware: true)
+        if status != noErr { status = create(hardware: false) }
+        guard status == noErr, let session = session else { throw LinkError.message("H.264 encoding is unavailable (\(status)). Try running the app directly on the Mac.") }
+        var accelerated: CFTypeRef?
+        VTSessionCopyProperty(session, key: kVTCompressionPropertyKey_UsingHardwareAcceleratedVideoEncoder, allocator: nil, valueOut: &accelerated)
+        usingHardware = (accelerated as? Bool) == true
         do {
             try set(kVTCompressionPropertyKey_RealTime, kCFBooleanTrue)
             try set(kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse)

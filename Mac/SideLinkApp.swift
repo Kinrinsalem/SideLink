@@ -76,6 +76,7 @@ struct HostView: View {
                     }
                     Picker("Quality", selection: $model.quality) { ForEach(Quality.allCases) { Text($0.rawValue).tag($0) } }.disabled(model.active)
                     if model.streaming {
+                        Text(model.encoderMode).font(.caption).foregroundColor(.secondary)
                         HStack(spacing: 18) {
                             metric("CONNECTION", model.activeTransport)
                             metric("RESOLUTION", model.dimensions)

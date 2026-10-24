@@ -19,7 +19,7 @@
 - (void)setHiDPI:(unsigned int)value;
 @end
 
-@implementation SLVirtualDisplay { id _display; }
+@implementation SideLinkVirtualDisplayController { id _display; }
 - (CGDirectDisplayID)displayID { return _display ? [_display displayID] : 0; }
 - (BOOL)startWithWidth:(NSUInteger)width height:(NSUInteger)height fps:(NSUInteger)fps error:(NSError **)error {
     [self stop];

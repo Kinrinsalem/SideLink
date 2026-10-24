@@ -30,6 +30,7 @@ struct NearbyReceiver: Identifiable {
     @Published var activeTransport = "—"
     @Published var dimensions = "—"
     @Published var framesPerSecond = 0
+    @Published var encoderMode = "—"
     @Published var allowWiFiFallback = false
     @Published var discoveryError: String?
     @Published var usbMessage = "Connect a USB-C data cable, unlock your iPad, and trust this Mac."
@@ -37,7 +38,7 @@ struct NearbyReceiver: Identifiable {
     private var browser: NWBrowser?
     private var link: SecureConnection?
     private var tunnel: USBTunnel?
-    private var display = SLVirtualDisplay()
+    private var display = SideLinkVirtualDisplayController()
     private var capture: DisplayCapture?
     private var encoder: VideoEncoder?
     private var sessionID = UUID()
@@ -172,6 +173,7 @@ struct NearbyReceiver: Identifiable {
             try display.start(withWidth: UInt(width), height: UInt(height), fps: UInt(sessionQuality.fps))
             let encoder = try VideoEncoder(width: width, height: height, quality: sessionQuality)
             self.encoder = encoder
+            encoderMode = encoder.usingHardware ? "Hardware H.264" : "Software H.264 · reduced performance"
             encoder.onPackets = { [weak self] packets in Task { @MainActor in
                 guard let self = self, self.sessionID == token, self.active else { return }
                 self.link?.send(packets)
@@ -217,6 +219,7 @@ struct NearbyReceiver: Identifiable {
         statsTimer?.invalidate(); statsTimer = nil
         framesPerSecond = 0; acknowledgements = 0; dimensions = "—"; activeTransport = "—"
         startingCapture = false; stopping = false
+        encoderMode = "—"
     }
     func openDisplaySettings() { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.displays")!) }
 }
