@@ -21,9 +21,9 @@ def quote(value):
 file_ids = {}
 for folder in ('Shared', 'Mac', 'iPad'):
     for path in sorted((ROOT / folder).glob('*')):
-        if path.suffix not in ('.swift', '.m', '.h'): continue
+        if path.suffix not in ('.swift', '.m', '.h', '.xcassets'): continue
         relative = str(path.relative_to(ROOT))
-        kind = {'.swift':'sourcecode.swift', '.m':'sourcecode.c.objc', '.h':'sourcecode.c.h'}[path.suffix]
+        kind = {'.swift':'sourcecode.swift', '.m':'sourcecode.c.objc', '.h':'sourcecode.c.h', '.xcassets':'folder.assetcatalog'}[path.suffix]
         file_ids[relative] = add('file:' + relative, isa='PBXFileReference', lastKnownFileType=kind, path=relative, sourceTree='<group>')
 products = []
 targets = []
@@ -33,10 +33,11 @@ for platform, name, bundle in [('Mac', 'SideLink', 'app.sidelink.mac'), ('iPad',
     buildfiles = [add(name + ':build:' + p, isa='PBXBuildFile', fileRef=file_ids[p]) for p in files]
     sources = add(name + ':sources', isa='PBXSourcesBuildPhase', buildActionMask='2147483647', files=buildfiles, runOnlyForDeploymentPostprocessing='0')
     frameworks = add(name + ':frameworks', isa='PBXFrameworksBuildPhase', buildActionMask='2147483647', files=[], runOnlyForDeploymentPostprocessing='0')
-    resources = add(name + ':resources', isa='PBXResourcesBuildPhase', buildActionMask='2147483647', files=[], runOnlyForDeploymentPostprocessing='0')
+    resourcefiles = [add(name + ':resource:' + p, isa='PBXBuildFile', fileRef=file_ids[p]) for p in file_ids if p.startswith(platform + '/') and p.endswith('.xcassets')]
+    resources = add(name + ':resources', isa='PBXResourcesBuildPhase', buildActionMask='2147483647', files=resourcefiles, runOnlyForDeploymentPostprocessing='0')
     product = add(name + ':product', isa='PBXFileReference', explicitFileType='wrapper.application', includeInIndex='0', path=name + '.app', sourceTree='BUILT_PRODUCTS_DIR')
     products.append(product)
-    settings = dict(PRODUCT_NAME=name, PRODUCT_BUNDLE_IDENTIFIER=bundle, SWIFT_VERSION='5.0', CLANG_ENABLE_MODULES='YES', CLANG_ENABLE_OBJC_ARC='YES', CODE_SIGN_STYLE='Automatic', GENERATE_INFOPLIST_FILE='NO', INFOPLIST_FILE=platform + '/Info.plist', MARKETING_VERSION='0.1.0', CURRENT_PROJECT_VERSION='1', ENABLE_USER_SCRIPT_SANDBOXING='YES', ENABLE_HARDENED_RUNTIME='YES')
+    settings = dict(ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon', PRODUCT_NAME=name, PRODUCT_BUNDLE_IDENTIFIER=bundle, SWIFT_VERSION='5.0', CLANG_ENABLE_MODULES='YES', CLANG_ENABLE_OBJC_ARC='YES', CODE_SIGN_STYLE='Automatic', GENERATE_INFOPLIST_FILE='NO', INFOPLIST_FILE=platform + '/Info.plist', MARKETING_VERSION='0.1.0', CURRENT_PROJECT_VERSION='1', ENABLE_USER_SCRIPT_SANDBOXING='YES', ENABLE_HARDENED_RUNTIME='YES')
     if platform == 'Mac':
         settings.update(SDKROOT='macosx', MACOSX_DEPLOYMENT_TARGET='12.3', SWIFT_OBJC_BRIDGING_HEADER='Mac/VirtualDisplay.h', COMBINE_HIDPI_IMAGES='YES', LD_RUNPATH_SEARCH_PATHS=['$(inherited)', '@executable_path/../Frameworks'])
     else:

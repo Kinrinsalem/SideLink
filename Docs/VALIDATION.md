@@ -47,3 +47,10 @@ The packaged application passes ad-hoc code-signature verification. LaunchServic
 - Both installed apps must be rebuilt for protocol 2. Protocol 1 long-key apps cannot pair with this version.
 - The user's screenshots establish that the Mac UI can launch on their desktop. Earlier automation launch failures remain execution-environment observations.
 - The cause of the reported physical-device timeout has not been reproduced. Retry with both updated apps and use the stage-specific error to isolate any remaining failure.
+
+## Approved V1 icon — 2026-10-25
+
+- Added platform-specific AppIcon catalogs for Mac and iPad using the original bright V1 design.
+- Mac master has transparency; iPad master is opaque with a full-bleed background.
+- Both Debug app builds pass; compiled icon assets and Info.plist icon references verified in each bundle.
+- Updated Build/SideLink.app and verified its ad-hoc signature. Physical iPad installation remains a separate device-readiness check.
