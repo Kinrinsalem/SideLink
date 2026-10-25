@@ -5,10 +5,13 @@ import Security
 
 @MainActor final class ReceiverModel: ObservableObject {
     @Published var showControls = true
+    @Published var confirmKeyRotation = false
+    @Published var copiedKey = false
     @Published var pairingKey = ""
+    @Published var codeSecondsRemaining = 300
     @Published var listening = false
     @Published var connected = false
-    @Published var status = "Make room for your Mac."
+    @Published var status = "Ready to Set Up"
     @Published var detail = "Start receiving, then connect from SideLink on your Mac."
     @Published var address = ""
     @Published var resolution = ""
@@ -18,22 +21,29 @@ import Security
     private var peer: SecureConnection?
     private var peerID: UUID?
     private var generation = UUID()
+    private var pairingWindow = PairingWindow()
+    private var codeTimer: Timer?
+    private var refreshingCode = false
 
     init() {
-        do { pairingKey = try PairingStore.loadOrCreate() }
-        catch { status = "Could not load pairing key"; detail = error.localizedDescription }
+        do { pairingKey = try LinkSecurity.newKey() }
+        catch { status = "Could not create pairing code"; detail = error.localizedDescription }
         renderer.onError = { [weak self] message in self?.endPeer(message) }
+        codeTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkCodeExpiry() }
+        }
     }
-    var groupedKey: String {
-        stride(from: 0, to: pairingKey.count, by: 4).map { start in
-            let a = pairingKey.index(pairingKey.startIndex, offsetBy: start)
-            let b = pairingKey.index(a, offsetBy: min(4, pairingKey.count - start))
-            return String(pairingKey[a..<b])
-        }.joined(separator: " ")
+    var groupedKey: String { pairingKey }
+
+    private func checkCodeExpiry() {
+        guard !connected, !refreshingCode else { return }
+        codeSecondsRemaining = pairingWindow.secondsRemaining()
+        if codeSecondsRemaining == 0 { rotateKey() }
     }
 
     func start() {
-        guard !listening else { return }
+        guard !listening, !refreshingCode else { return }
+        if pairingWindow.secondsRemaining() == 0 { rotateKey(); return }
         do {
             let key = try Data.pairingKey(pairingKey)
             generation = UUID(); let token = generation
@@ -47,6 +57,7 @@ import Security
                     self.status = "Ready for your Mac"
                     self.detail = "Connect a USB-C data cable, or keep both devices on the same Wi-Fi."
                     self.address = Self.localAddress()
+                case .waiting(let error): self.detail = "Receiver is waiting: \(error.localizedDescription). Allow Local Network access in Settings."
                 case .failed(let error): self.stop(); self.status = "Could not start receiver"; self.detail = error.localizedDescription
                 default: break
                 }
@@ -61,13 +72,20 @@ import Security
         } catch { status = "Could not start receiver"; detail = error.localizedDescription }
     }
     private func accept(_ connection: NWConnection) {
-        guard listening, peer == nil, pending.count < 3 else { connection.cancel(); return }
+        guard listening, peer == nil, pending.count < 2 else { connection.cancel(); return }
+        guard pairingWindow.reserveAttempt() else {
+            connection.cancel(); rotateKey()
+            detail = "A new code was created after the pairing limit. Enter the current code on your Mac."
+            return
+        }
+        status = "Pairing with your Mac…"
+        detail = "Checking the six-character code."
         let id = UUID(); let token = generation
         let link = SecureConnection(connection); pending[id] = link
         link.onReady = { [weak self, weak link] in Task { @MainActor in
             guard let self = self, let link = link, self.generation == token, self.listening, self.peer == nil else { link?.cancel(); return }
             self.pending.removeValue(forKey: id)
-            self.peer = link; self.peerID = id; self.connected = true
+            self.peer = link; self.peerID = id; self.connected = true; self.showControls = true
             for other in self.pending.values { other.cancel() }; self.pending.removeAll()
             self.status = "Connected securely"; self.detail = "Waiting for your extended desktop…"
             let bounds = UIScreen.main.nativeBounds
@@ -84,6 +102,11 @@ import Security
             guard let self = self, self.generation == token else { return }
             self.pending.removeValue(forKey: id)
             if self.peerID == id { self.endPeer(reason) }
+            else if self.peer == nil, self.listening {
+                self.status = "Ready to Pair"
+                self.detail = "Pairing did not complete. Enter the current code on your Mac."
+                if self.pairingWindow.attempts >= PairingWindow.maximumAttempts { self.rotateKey() }
+            }
         } }
         link.start()
     }
@@ -119,9 +142,25 @@ import Security
         UIApplication.shared.isIdleTimerDisabled = false
     }
     func rotateKey() {
+        guard !refreshingCode else { return }
+        let resume = listening
         stop()
-        do { pairingKey = try PairingStore.replace(); status = "New pairing key created"; detail = "Previous keys can no longer connect. Enter the new key on your Mac." }
-        catch { status = "Could not replace key"; detail = error.localizedDescription }
+        refreshingCode = true
+        do {
+            pairingKey = try LinkSecurity.newKey(); copiedKey = false
+            pairingWindow = PairingWindow(); codeSecondsRemaining = 300
+            status = "New Pairing Code"
+            detail = "Enter this six-character code on your Mac."
+        } catch {
+            pairingKey = ""; status = "Could not create a code"; detail = error.localizedDescription
+        }
+        let token = generation
+        Task {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            refreshingCode = false
+            guard generation == token, !pairingKey.isEmpty else { return }
+            if resume { start() }
+        }
     }
     private static func localAddress() -> String {
         var list: UnsafeMutablePointer<ifaddrs>?
@@ -139,31 +178,5 @@ import Security
             cursor = interface.ifa_next
         }
         return "Wi-Fi address unavailable"
-    }
-}
-
-enum PairingStore {
-    private static var query: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "app.sidelink.receiver", kSecAttrAccount as String: "pairing-key"]
-    }
-    static func loadOrCreate() throws -> String {
-        var q = query; q[kSecReturnData as String] = true
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(q as CFDictionary, &result)
-        if status == errSecSuccess, let data = result as? Data, let key = String(data: data, encoding: .utf8) {
-            _ = try Data.pairingKey(key); return key
-        }
-        guard status == errSecItemNotFound else { throw LinkError.message("Keychain read failed (\(status)).") }
-        return try replace()
-    }
-    static func replace() throws -> String {
-        let key = try LinkSecurity.newKey()
-        let attributes: [String: Any] = [kSecValueData as String: Data(key.utf8), kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
-        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if status == errSecItemNotFound {
-            status = SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw LinkError.message("Keychain write failed (\(status)).") }
-        return key
     }
 }

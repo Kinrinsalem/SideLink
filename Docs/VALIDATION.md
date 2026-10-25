@@ -28,3 +28,22 @@ The packaged application passes ad-hoc code-signature verification. LaunchServic
 - Wrong key, revocation, foreground/background transitions, sleep/wake, repeated connection cycles.
 - H.264 hardware/software operation and iPad rendering on the minimum OS/device matrix.
 - Resolution, text legibility, sustained fps, measured latency, CPU/memory/thermal/battery behaviour.
+
+## Native UI revision
+
+- Mac and physical-device iPad schemes compile successfully after the native interface redesign.
+- Refreshed Build/SideLink.app passes strict, deep code-signature verification.
+- macOS 12.3 / iPadOS 15 deployment targets remain unchanged.
+- Live visual inspection remains pending; the earlier runtime/simulator limitations still apply.
+- This change does not resolve or revalidate the outstanding virtual-display, codec and physical-device streaming checks.
+
+## Six-character pairing and timeout revision — 2026-10-25
+
+- Mac and generic physical-device iPad Debug builds pass with signing disabled; existing signing settings were preserved.
+- Ten protocol tests pass, including code normalization, long-key rejection, key derivation, expiry and attempt limits.
+- Six native network checks pass: random code generation; matching and wrong codes over direct TLS; matching and wrong codes over the production USB loopback bridge; bounded timeout for an unresponsive handshake. Matching sessions assert negotiated cipher 0xCCAC.
+- The bridge tests use local sockets in place of usbmuxd and a physical cable. They do not establish physical USB connectivity or end-to-end display streaming.
+- Fixed queued USB cleanup lifetime and added listener startup/error handling. The receiver auto-starts and the host identifies USB, pairing and display startup separately.
+- Both installed apps must be rebuilt for protocol 2. Protocol 1 long-key apps cannot pair with this version.
+- The user's screenshots establish that the Mac UI can launch on their desktop. Earlier automation launch failures remain execution-environment observations.
+- The cause of the reported physical-device timeout has not been reproduced. Retry with both updated apps and use the stage-specific error to isolate any remaining failure.

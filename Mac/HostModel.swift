@@ -48,6 +48,7 @@ struct NearbyReceiver: Identifiable {
     private var sessionQuality: Quality = .balanced
     private var startTask: Task<Void, Never>?
     private var scanningUSB = false
+    private var stageTimeout: Task<Void, Never>?
 
     func discover() {
         guard browser == nil else { return }
@@ -90,7 +91,7 @@ struct NearbyReceiver: Identifiable {
         guard !active, !stopping else { return }
         let key: Data
         do { key = try Data.pairingKey(pairingKey) }
-        catch { status = "Check the pairing key"; detail = error.localizedDescription; return }
+        catch { status = "Check the pairing code"; detail = error.localizedDescription; return }
         guard CGPreflightScreenCaptureAccess() else {
             CGRequestScreenCaptureAccess()
             status = "Screen Recording permission needed"
@@ -99,7 +100,7 @@ struct NearbyReceiver: Identifiable {
         }
         sessionID = UUID(); let token = sessionID
         active = true; streaming = false; startingCapture = false
-        status = "Connecting…"; detail = "Authenticating the iPad with your pairing key."
+        status = "Connecting…"; detail = "Opening the connection to your iPad."
         sessionQuality = quality
         let usb = forceWiFi || mode == .wifi ? nil : usbDevices.first { $0.id == selectedUSB }
         if mode == .usb && usb == nil && !forceWiFi {
@@ -107,14 +108,19 @@ struct NearbyReceiver: Identifiable {
         }
         if let usb = usb {
             activeTransport = "USB-C"
-            Task {
+            status = "Opening USB…"
+            detail = "Checking the cable and the iPad receiver."
+            armDeadline(seconds: 12, reason: "USB did not open. Unlock the iPad, keep SideLink receiving, and reconnect the data cable.", token: token)
+            Task { [self] in
                 let result = await Task.detached { Result { try USBMux.connect(device: usb, port: LinkSecurity.port) } }.value
                 guard sessionID == token, active else {
                     if case .success(let fd) = result { Darwin.close(fd) }; return
                 }
                 switch result {
                 case .success(let fd):
+                    status = "Preparing USB…"; detail = "The iPad receiver answered. Opening its encrypted connection."
                     let tunnel = USBTunnel(fd: fd); self.tunnel = tunnel
+                    tunnel.onFailure = { [weak self] reason in Task { @MainActor in self?.failed(reason, token: token) } }
                     tunnel.start { [weak self] result in
                         Task { @MainActor in
                             guard let self = self, self.sessionID == token, self.active else { tunnel.stop(); return }
@@ -139,11 +145,19 @@ struct NearbyReceiver: Identifiable {
         }
     }
     private func open(_ endpoint: NWEndpoint, key: Data, token: UUID) {
+        status = "Pairing…"
+        detail = "Checking the six-character code. Keep SideLink open on your iPad."
+        armDeadline(seconds: 12, reason: "Pairing did not complete. Check the code on your iPad. Both apps must be updated to the six-character version.", token: token)
         let link = SecureConnection(NWConnection(to: endpoint, using: LinkSecurity.parameters(key: key)))
         self.link = link
         link.onReady = { [weak self] in Task { @MainActor in
             guard let self = self, self.sessionID == token else { return }
-            self.status = "Connected securely"; self.detail = "Waiting for the iPad's display settings."
+            self.status = "Paired"; self.detail = "Waiting for the iPad’s display settings."
+            self.armDeadline(seconds: 5, reason: "The iPad paired but did not send display settings. Reopen the receiver and check both app versions.", token: token)
+        } }
+        link.onProgress = { [weak self] message in Task { @MainActor in
+            guard let self = self, self.sessionID == token, self.active else { return }
+            self.detail = message
         } }
         link.onPacket = { [weak self] packet in Task { @MainActor in self?.received(packet, token: token) } }
         link.onClose = { [weak self] reason in Task { @MainActor in self?.failed(reason, token: token) } }
@@ -158,6 +172,8 @@ struct NearbyReceiver: Identifiable {
                 let hello = try JSONDecoder().decode(ReceiverHello.self, from: packet.payload)
                 try hello.validate()
                 startingCapture = true
+                status = "Preparing Display…"; detail = "Creating the extended desktop on your Mac."
+                armDeadline(seconds: 20, reason: "The devices paired, but macOS did not start the display stream. Check Screen Recording permission and try Compatibility quality.", token: token)
                 startTask = Task { await startDisplay(hello, token: token) }
             case .acknowledgement:
                 guard packet.payload.isEmpty, streaming || startingCapture else { throw LinkError.message("Unexpected frame acknowledgement.") }
@@ -185,6 +201,7 @@ struct NearbyReceiver: Identifiable {
             try await capture.start(displayID: display.displayID, width: width, height: height, quality: sessionQuality, encoder: encoder)
             try Task.checkCancellation()
             guard sessionID == token else { return }
+            stageTimeout?.cancel(); stageTimeout = nil
             startingCapture = false; streaming = true
             status = "Your desktop, extended"
             detail = "Drag a window onto SideLink iPad. Arrange it in System Settings → Displays."
@@ -199,15 +216,24 @@ struct NearbyReceiver: Identifiable {
         guard sessionID == token, active else { return }
         let fallback = activeTransport == "USB-C" && allowWiFiFallback && mode == .auto
         Task {
+            guard sessionID == token, active else { return }
             await stopSession()
-            status = "Disconnected"; detail = reason
+            status = "Couldn’t Connect"; detail = reason
             if fallback { connect(forceWiFi: true) }
+        }
+    }
+    private func armDeadline(seconds: UInt64, reason: String, token: UUID) {
+        stageTimeout?.cancel()
+        stageTimeout = Task { [weak self] in
+            do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) } catch { return }
+            self?.failed(reason, token: token)
         }
     }
     func disconnect() { Task { await stopSession(); status = "Ready to reconnect"; detail = "Choose your connection and select Connect." } }
     func switchTransport() { Task { await stopSession(); connect() } }
     private func stopSession() async {
         guard !stopping else { return }
+        stageTimeout?.cancel(); stageTimeout = nil
         stopping = true; active = false; streaming = false; sessionID = UUID()
         startTask?.cancel()
         let previousTask = startTask; startTask = nil

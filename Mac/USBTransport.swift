@@ -129,22 +129,32 @@ final class USBTunnel {
     private var listener: NWListener?
     private var peer: NWConnection?
     private var stopped = false
+    private var startupTimeout: DispatchWorkItem?
+    var onFailure: ((String) -> Void)?
 
     init(fd: Int32) { self.fd = fd }
 
     func start(completion: @escaping (Result<UInt16, Error>) -> Void) {
-        queue.async {
+        queue.async { [self] in
             do {
                 let parameters = NWParameters.tcp
                 parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
                 let listener = try NWListener(using: parameters)
                 self.listener = listener
                 var reported = false
+                let timeout = DispatchWorkItem { [weak self] in
+                    guard let self = self, !self.stopped, !reported else { return }
+                    reported = true
+                    completion(.failure(LinkError.message("The local USB bridge did not start.")))
+                    self.finish()
+                }
+                self.startupTimeout = timeout
+                self.queue.asyncAfter(deadline: .now() + 5, execute: timeout)
                 listener.stateUpdateHandler = { [weak self] state in
                     guard let self = self else { return }
                     switch state {
                     case .ready:
-                        if !reported, let port = listener.port { reported = true; completion(.success(port.rawValue)) }
+                        if !reported, let port = self.listener?.port { reported = true; self.startupTimeout?.cancel(); completion(.success(port.rawValue)) }
                     case .failed(let error):
                         if !reported { reported = true; completion(.failure(error)) }; self.finish()
                     default: break
@@ -163,7 +173,9 @@ final class USBTunnel {
             guard let self = self else { return }
             switch state {
             case .ready: self.readUSB(into: connection); self.readNetwork(connection)
-            case .failed, .cancelled: self.finish()
+            case .failed(let error), .waiting(let error):
+                self.onFailure?("The local USB bridge failed: \(error.localizedDescription)"); self.finish()
+            case .cancelled: self.finish()
             default: break
             }
         }
@@ -206,10 +218,12 @@ final class USBTunnel {
             }
         }
     }
-    func stop() { queue.async { [weak self] in self?.finish() } }
+    func stop() { queue.async { [self] in finish() } }
     private func finish() {
         guard !stopped else { return }
-        stopped = true; listener?.cancel(); listener = nil
+        stopped = true; startupTimeout?.cancel(); startupTimeout = nil
+        listener?.stateUpdateHandler = nil; listener?.newConnectionHandler = nil
+        listener?.cancel(); listener = nil
         peer?.stateUpdateHandler = nil; peer?.cancel(); peer = nil
         shutdown(fd, SHUT_RDWR)
         let fd = fd

@@ -1,395 +1,396 @@
 // !$*UTF8*$!
 {
-"archiveVersion" = "1";
-"classes" = {
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
 
-};
-"objectVersion" = "56";
-"objects" = {
-"5CD1B9150AE2B0E973C8F077" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Shared/SecureConnection.swift";
-"sourceTree" = "<group>";
-};
-"4D8FDAD29D558DDEAD24F441" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Shared/VideoRenderer.swift";
-"sourceTree" = "<group>";
-};
-"43B091379C6795CAD014E9B8" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Shared/WireProtocol.swift";
-"sourceTree" = "<group>";
-};
-"DAF91C0029B0D0D8C6E11053" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Mac/DisplayCapture.swift";
-"sourceTree" = "<group>";
-};
-"D4CA42ED54044153FA4467E2" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Mac/HostModel.swift";
-"sourceTree" = "<group>";
-};
-"FA6572B7172406B02FCBDC48" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Mac/SideLinkApp.swift";
-"sourceTree" = "<group>";
-};
-"A92D49AC3027D1B6041ED40A" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Mac/USBTransport.swift";
-"sourceTree" = "<group>";
-};
-"FD8F83A647B387F8933693AA" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "Mac/VideoEncoder.swift";
-"sourceTree" = "<group>";
-};
-"9B879BA612781B6BC229182A" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.c.h";
-"path" = "Mac/VirtualDisplay.h";
-"sourceTree" = "<group>";
-};
-"707A26396E795020B287784D" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.c.objc";
-"path" = "Mac/VirtualDisplay.m";
-"sourceTree" = "<group>";
-};
-"9096B20580E0FC77065544D6" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "iPad/ReceiverModel.swift";
-"sourceTree" = "<group>";
-};
-"7E539E4AC77C36B3A0532ABC" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "iPad/SideLinkReceiverApp.swift";
-"sourceTree" = "<group>";
-};
-"FA4868CD7A1D2EEDE9D65B5C" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "5CD1B9150AE2B0E973C8F077";
-};
-"C8619399CDF980763A7599A5" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "43B091379C6795CAD014E9B8";
-};
-"DBA48B76A10A67860FF0AFEE" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "DAF91C0029B0D0D8C6E11053";
-};
-"F97BD5ADDA231EE9AF29B78A" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "D4CA42ED54044153FA4467E2";
-};
-"836872A0C69322E39ABE1B34" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "FA6572B7172406B02FCBDC48";
-};
-"8EBD37F8B7222A6CA2CDCFB7" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "A92D49AC3027D1B6041ED40A";
-};
-"52C414EEF91B28FB7D35CB16" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "FD8F83A647B387F8933693AA";
-};
-"61D31C8770B74B0DBE0ED0DB" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "707A26396E795020B287784D";
-};
-"728CF1DF6848F3A86CA6F8EE" = {
-"isa" = "PBXSourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ("FA4868CD7A1D2EEDE9D65B5C", "C8619399CDF980763A7599A5", "DBA48B76A10A67860FF0AFEE", "F97BD5ADDA231EE9AF29B78A", "836872A0C69322E39ABE1B34", "8EBD37F8B7222A6CA2CDCFB7", "52C414EEF91B28FB7D35CB16", "61D31C8770B74B0DBE0ED0DB");
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"16FA1D62AA96EC93B7B4C5DD" = {
-"isa" = "PBXFrameworksBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ();
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"7FB5606777883A02ED0E5B78" = {
-"isa" = "PBXResourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ();
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"D46FDF5E0D66C4CC8BE619EE" = {
-"isa" = "PBXFileReference";
-"explicitFileType" = "wrapper.application";
-"includeInIndex" = "0";
-"path" = "SideLink.app";
-"sourceTree" = "BUILT_PRODUCTS_DIR";
-};
-"A50A73622F3AA6370822877A" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "SideLink";
-"PRODUCT_BUNDLE_IDENTIFIER" = "app.sidelink.mac";
-"SWIFT_VERSION" = "5.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"CLANG_ENABLE_OBJC_ARC" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"GENERATE_INFOPLIST_FILE" = "NO";
-"INFOPLIST_FILE" = "Mac/Info.plist";
-"MARKETING_VERSION" = "0.1.0";
-"CURRENT_PROJECT_VERSION" = "1";
-"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
-"ENABLE_HARDENED_RUNTIME" = "YES";
-"SDKROOT" = "macosx";
-"MACOSX_DEPLOYMENT_TARGET" = "12.3";
-"SWIFT_OBJC_BRIDGING_HEADER" = "Mac/VirtualDisplay.h";
-"COMBINE_HIDPI_IMAGES" = "YES";
-"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks");
-"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-"DEBUG_INFORMATION_FORMAT" = "dwarf";
-"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
-};
-"name" = "Debug";
-};
-"03957074A34A79EC1F77D00E" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "SideLink";
-"PRODUCT_BUNDLE_IDENTIFIER" = "app.sidelink.mac";
-"SWIFT_VERSION" = "5.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"CLANG_ENABLE_OBJC_ARC" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"GENERATE_INFOPLIST_FILE" = "NO";
-"INFOPLIST_FILE" = "Mac/Info.plist";
-"MARKETING_VERSION" = "0.1.0";
-"CURRENT_PROJECT_VERSION" = "1";
-"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
-"ENABLE_HARDENED_RUNTIME" = "YES";
-"SDKROOT" = "macosx";
-"MACOSX_DEPLOYMENT_TARGET" = "12.3";
-"SWIFT_OBJC_BRIDGING_HEADER" = "Mac/VirtualDisplay.h";
-"COMBINE_HIDPI_IMAGES" = "YES";
-"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks");
-"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
-};
-"name" = "Release";
-};
-"DF6066EB82B0F735B969D469" = {
-"isa" = "XCConfigurationList";
-"buildConfigurations" = ("A50A73622F3AA6370822877A", "03957074A34A79EC1F77D00E");
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-};
-"F568A37CB9B55AE107A32E9A" = {
-"isa" = "PBXNativeTarget";
-"buildConfigurationList" = "DF6066EB82B0F735B969D469";
-"buildPhases" = ("728CF1DF6848F3A86CA6F8EE", "16FA1D62AA96EC93B7B4C5DD", "7FB5606777883A02ED0E5B78");
-"buildRules" = ();
-"dependencies" = ();
-"name" = "SideLink";
-"productName" = "SideLink";
-"productReference" = "D46FDF5E0D66C4CC8BE619EE";
-"productType" = "com.apple.product-type.application";
-};
-"FB448B4F89D865B45165657E" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "5CD1B9150AE2B0E973C8F077";
-};
-"654A02303E546CCE1E387A41" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "4D8FDAD29D558DDEAD24F441";
-};
-"6EE0A3D5680E8D1615AEB26F" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "43B091379C6795CAD014E9B8";
-};
-"2995CE86B232E7B457457FB6" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "9096B20580E0FC77065544D6";
-};
-"7696DBE1D64817753198301A" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "7E539E4AC77C36B3A0532ABC";
-};
-"E8337FC27AA228A96AA238DE" = {
-"isa" = "PBXSourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ("FB448B4F89D865B45165657E", "654A02303E546CCE1E387A41", "6EE0A3D5680E8D1615AEB26F", "2995CE86B232E7B457457FB6", "7696DBE1D64817753198301A");
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"9C94F300FA9ED5386686D8EE" = {
-"isa" = "PBXFrameworksBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ();
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"F6550B3A8C4A549E7B97651C" = {
-"isa" = "PBXResourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ();
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"EBC9050CC297B66A2A1933B5" = {
-"isa" = "PBXFileReference";
-"explicitFileType" = "wrapper.application";
-"includeInIndex" = "0";
-"path" = "SideLinkReceiver.app";
-"sourceTree" = "BUILT_PRODUCTS_DIR";
-};
-"98ADFD0A61C887344A15375C" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "SideLinkReceiver";
-"PRODUCT_BUNDLE_IDENTIFIER" = "app.sidelink.receiver";
-"SWIFT_VERSION" = "5.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"CLANG_ENABLE_OBJC_ARC" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"GENERATE_INFOPLIST_FILE" = "NO";
-"INFOPLIST_FILE" = "iPad/Info.plist";
-"MARKETING_VERSION" = "0.1.0";
-"CURRENT_PROJECT_VERSION" = "1";
-"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
-"ENABLE_HARDENED_RUNTIME" = "YES";
-"SDKROOT" = "iphoneos";
-"IPHONEOS_DEPLOYMENT_TARGET" = "15.0";
-"TARGETED_DEVICE_FAMILY" = "2";
-"SUPPORTS_MACCATALYST" = "NO";
-"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
-"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-"DEBUG_INFORMATION_FORMAT" = "dwarf";
-"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
-};
-"name" = "Debug";
-};
-"EB54EA610ED523FAAF737EFC" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "SideLinkReceiver";
-"PRODUCT_BUNDLE_IDENTIFIER" = "app.sidelink.receiver";
-"SWIFT_VERSION" = "5.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"CLANG_ENABLE_OBJC_ARC" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"GENERATE_INFOPLIST_FILE" = "NO";
-"INFOPLIST_FILE" = "iPad/Info.plist";
-"MARKETING_VERSION" = "0.1.0";
-"CURRENT_PROJECT_VERSION" = "1";
-"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
-"ENABLE_HARDENED_RUNTIME" = "YES";
-"SDKROOT" = "iphoneos";
-"IPHONEOS_DEPLOYMENT_TARGET" = "15.0";
-"TARGETED_DEVICE_FAMILY" = "2";
-"SUPPORTS_MACCATALYST" = "NO";
-"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks");
-"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
-};
-"name" = "Release";
-};
-"D37ED2614248FDF276CBC52E" = {
-"isa" = "XCConfigurationList";
-"buildConfigurations" = ("98ADFD0A61C887344A15375C", "EB54EA610ED523FAAF737EFC");
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-};
-"8D32937F1F9D656BB950B000" = {
-"isa" = "PBXNativeTarget";
-"buildConfigurationList" = "D37ED2614248FDF276CBC52E";
-"buildPhases" = ("E8337FC27AA228A96AA238DE", "9C94F300FA9ED5386686D8EE", "F6550B3A8C4A549E7B97651C");
-"buildRules" = ();
-"dependencies" = ();
-"name" = "SideLinkReceiver";
-"productName" = "SideLinkReceiver";
-"productReference" = "EBC9050CC297B66A2A1933B5";
-"productType" = "com.apple.product-type.application";
-};
-"FBDC4F23F93125BBEEAE800C" = {
-"isa" = "PBXGroup";
-"children" = ("D46FDF5E0D66C4CC8BE619EE", "EBC9050CC297B66A2A1933B5");
-"name" = "Products";
-"sourceTree" = "<group>";
-};
-"44C7E229889FE9D1BB841A79" = {
-"isa" = "PBXGroup";
-"children" = ("5CD1B9150AE2B0E973C8F077", "4D8FDAD29D558DDEAD24F441", "43B091379C6795CAD014E9B8");
-"name" = "Shared";
-"sourceTree" = "<group>";
-};
-"355A5152B583BA6E939F50B0" = {
-"isa" = "PBXGroup";
-"children" = ("DAF91C0029B0D0D8C6E11053", "D4CA42ED54044153FA4467E2", "FA6572B7172406B02FCBDC48", "A92D49AC3027D1B6041ED40A", "FD8F83A647B387F8933693AA", "9B879BA612781B6BC229182A", "707A26396E795020B287784D");
-"name" = "Mac";
-"sourceTree" = "<group>";
-};
-"50E468CE720F70CB13B55E9F" = {
-"isa" = "PBXGroup";
-"children" = ("9096B20580E0FC77065544D6", "7E539E4AC77C36B3A0532ABC");
-"name" = "iPad";
-"sourceTree" = "<group>";
-};
-"42944EBC669F21BC22392EB5" = {
-"isa" = "PBXGroup";
-"children" = ("44C7E229889FE9D1BB841A79", "355A5152B583BA6E939F50B0", "50E468CE720F70CB13B55E9F", "FBDC4F23F93125BBEEAE800C");
-"sourceTree" = "<group>";
-};
-"AB52CB08E0FDF02BF6C67C33" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"ALWAYS_SEARCH_USER_PATHS" = "NO";
-"CLANG_ENABLE_MODULES" = "YES";
-"GCC_C_LANGUAGE_STANDARD" = "gnu17";
-"CLANG_WARN_DOCUMENTATION_COMMENTS" = "YES";
-"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
-};
-"name" = "Debug";
-};
-"5283471FF90C511CFE244FFF" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"ALWAYS_SEARCH_USER_PATHS" = "NO";
-"CLANG_ENABLE_MODULES" = "YES";
-"GCC_C_LANGUAGE_STANDARD" = "gnu17";
-"CLANG_WARN_DOCUMENTATION_COMMENTS" = "YES";
-"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
-};
-"name" = "Release";
-};
-"4BA304E783CFBB9FA6E56552" = {
-"isa" = "XCConfigurationList";
-"buildConfigurations" = ("AB52CB08E0FDF02BF6C67C33", "5283471FF90C511CFE244FFF");
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-};
-"98F54143AB4E86B28C3AFEE0" = {
-"isa" = "PBXProject";
-"attributes" = {
-"LastUpgradeCheck" = "2700";
-"BuildIndependentTargetsInParallel" = "YES";
-};
-"buildConfigurationList" = "4BA304E783CFBB9FA6E56552";
-"compatibilityVersion" = "Xcode 14.0";
-"developmentRegion" = "en";
-"hasScannedForEncodings" = "0";
-"knownRegions" = ("en", "Base");
-"mainGroup" = "42944EBC669F21BC22392EB5";
-"productRefGroup" = "FBDC4F23F93125BBEEAE800C";
-"projectDirPath" = "";
-"projectRoot" = "";
-"targets" = ("F568A37CB9B55AE107A32E9A", "8D32937F1F9D656BB950B000");
-};
-};
-"rootObject" = "98F54143AB4E86B28C3AFEE0";
+/* Begin PBXBuildFile section */
+		2995CE86B232E7B457457FB6 /* iPad/ReceiverModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9096B20580E0FC77065544D6 /* iPad/ReceiverModel.swift */; };
+		52C414EEF91B28FB7D35CB16 /* Mac/VideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8F83A647B387F8933693AA /* Mac/VideoEncoder.swift */; };
+		61D31C8770B74B0DBE0ED0DB /* Mac/VirtualDisplay.m in Sources */ = {isa = PBXBuildFile; fileRef = 707A26396E795020B287784D /* Mac/VirtualDisplay.m */; };
+		654A02303E546CCE1E387A41 /* Shared/VideoRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D8FDAD29D558DDEAD24F441 /* Shared/VideoRenderer.swift */; };
+		6EE0A3D5680E8D1615AEB26F /* Shared/WireProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B091379C6795CAD014E9B8 /* Shared/WireProtocol.swift */; };
+		7696DBE1D64817753198301A /* iPad/SideLinkReceiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E539E4AC77C36B3A0532ABC /* iPad/SideLinkReceiverApp.swift */; };
+		836872A0C69322E39ABE1B34 /* Mac/SideLinkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6572B7172406B02FCBDC48 /* Mac/SideLinkApp.swift */; };
+		8EBD37F8B7222A6CA2CDCFB7 /* Mac/USBTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92D49AC3027D1B6041ED40A /* Mac/USBTransport.swift */; };
+		C8619399CDF980763A7599A5 /* Shared/WireProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B091379C6795CAD014E9B8 /* Shared/WireProtocol.swift */; };
+		DBA48B76A10A67860FF0AFEE /* Mac/DisplayCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF91C0029B0D0D8C6E11053 /* Mac/DisplayCapture.swift */; };
+		F97BD5ADDA231EE9AF29B78A /* Mac/HostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CA42ED54044153FA4467E2 /* Mac/HostModel.swift */; };
+		FA4868CD7A1D2EEDE9D65B5C /* Shared/SecureConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */; };
+		FB448B4F89D865B45165657E /* Shared/SecureConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		43B091379C6795CAD014E9B8 /* Shared/WireProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/WireProtocol.swift; sourceTree = "<group>"; };
+		4D8FDAD29D558DDEAD24F441 /* Shared/VideoRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/VideoRenderer.swift; sourceTree = "<group>"; };
+		5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/SecureConnection.swift; sourceTree = "<group>"; };
+		707A26396E795020B287784D /* Mac/VirtualDisplay.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Mac/VirtualDisplay.m; sourceTree = "<group>"; };
+		7E539E4AC77C36B3A0532ABC /* iPad/SideLinkReceiverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPad/SideLinkReceiverApp.swift; sourceTree = "<group>"; };
+		9096B20580E0FC77065544D6 /* iPad/ReceiverModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPad/ReceiverModel.swift; sourceTree = "<group>"; };
+		9B879BA612781B6BC229182A /* Mac/VirtualDisplay.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Mac/VirtualDisplay.h; sourceTree = "<group>"; };
+		A92D49AC3027D1B6041ED40A /* Mac/USBTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/USBTransport.swift; sourceTree = "<group>"; };
+		D46FDF5E0D66C4CC8BE619EE /* SideLink.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SideLink.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4CA42ED54044153FA4467E2 /* Mac/HostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/HostModel.swift; sourceTree = "<group>"; };
+		DAF91C0029B0D0D8C6E11053 /* Mac/DisplayCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/DisplayCapture.swift; sourceTree = "<group>"; };
+		EBC9050CC297B66A2A1933B5 /* SideLinkReceiver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SideLinkReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA6572B7172406B02FCBDC48 /* Mac/SideLinkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/SideLinkApp.swift; sourceTree = "<group>"; };
+		FD8F83A647B387F8933693AA /* Mac/VideoEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/VideoEncoder.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		16FA1D62AA96EC93B7B4C5DD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9C94F300FA9ED5386686D8EE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		355A5152B583BA6E939F50B0 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				DAF91C0029B0D0D8C6E11053 /* Mac/DisplayCapture.swift */,
+				D4CA42ED54044153FA4467E2 /* Mac/HostModel.swift */,
+				FA6572B7172406B02FCBDC48 /* Mac/SideLinkApp.swift */,
+				A92D49AC3027D1B6041ED40A /* Mac/USBTransport.swift */,
+				FD8F83A647B387F8933693AA /* Mac/VideoEncoder.swift */,
+				9B879BA612781B6BC229182A /* Mac/VirtualDisplay.h */,
+				707A26396E795020B287784D /* Mac/VirtualDisplay.m */,
+			);
+			name = Mac;
+			sourceTree = "<group>";
+		};
+		42944EBC669F21BC22392EB5 = {
+			isa = PBXGroup;
+			children = (
+				44C7E229889FE9D1BB841A79 /* Shared */,
+				355A5152B583BA6E939F50B0 /* Mac */,
+				50E468CE720F70CB13B55E9F /* iPad */,
+				FBDC4F23F93125BBEEAE800C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		44C7E229889FE9D1BB841A79 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */,
+				4D8FDAD29D558DDEAD24F441 /* Shared/VideoRenderer.swift */,
+				43B091379C6795CAD014E9B8 /* Shared/WireProtocol.swift */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		50E468CE720F70CB13B55E9F /* iPad */ = {
+			isa = PBXGroup;
+			children = (
+				9096B20580E0FC77065544D6 /* iPad/ReceiverModel.swift */,
+				7E539E4AC77C36B3A0532ABC /* iPad/SideLinkReceiverApp.swift */,
+			);
+			name = iPad;
+			sourceTree = "<group>";
+		};
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D46FDF5E0D66C4CC8BE619EE /* SideLink.app */,
+				EBC9050CC297B66A2A1933B5 /* SideLinkReceiver.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8D32937F1F9D656BB950B000 /* SideLinkReceiver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D37ED2614248FDF276CBC52E /* Build configuration list for PBXNativeTarget "SideLinkReceiver" */;
+			buildPhases = (
+				E8337FC27AA228A96AA238DE /* Sources */,
+				9C94F300FA9ED5386686D8EE /* Frameworks */,
+				F6550B3A8C4A549E7B97651C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SideLinkReceiver;
+			productName = SideLinkReceiver;
+			productReference = EBC9050CC297B66A2A1933B5 /* SideLinkReceiver.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F568A37CB9B55AE107A32E9A /* SideLink */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF6066EB82B0F735B969D469 /* Build configuration list for PBXNativeTarget "SideLink" */;
+			buildPhases = (
+				728CF1DF6848F3A86CA6F8EE /* Sources */,
+				16FA1D62AA96EC93B7B4C5DD /* Frameworks */,
+				7FB5606777883A02ED0E5B78 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SideLink;
+			productName = SideLink;
+			productReference = D46FDF5E0D66C4CC8BE619EE /* SideLink.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = 4BA304E783CFBB9FA6E56552 /* Build configuration list for PBXProject "SideLink" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 42944EBC669F21BC22392EB5;
+			productRefGroup = FBDC4F23F93125BBEEAE800C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F568A37CB9B55AE107A32E9A /* SideLink */,
+				8D32937F1F9D656BB950B000 /* SideLinkReceiver */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7FB5606777883A02ED0E5B78 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F6550B3A8C4A549E7B97651C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		728CF1DF6848F3A86CA6F8EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA4868CD7A1D2EEDE9D65B5C /* Shared/SecureConnection.swift in Sources */,
+				C8619399CDF980763A7599A5 /* Shared/WireProtocol.swift in Sources */,
+				DBA48B76A10A67860FF0AFEE /* Mac/DisplayCapture.swift in Sources */,
+				F97BD5ADDA231EE9AF29B78A /* Mac/HostModel.swift in Sources */,
+				836872A0C69322E39ABE1B34 /* Mac/SideLinkApp.swift in Sources */,
+				8EBD37F8B7222A6CA2CDCFB7 /* Mac/USBTransport.swift in Sources */,
+				52C414EEF91B28FB7D35CB16 /* Mac/VideoEncoder.swift in Sources */,
+				61D31C8770B74B0DBE0ED0DB /* Mac/VirtualDisplay.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E8337FC27AA228A96AA238DE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB448B4F89D865B45165657E /* Shared/SecureConnection.swift in Sources */,
+				654A02303E546CCE1E387A41 /* Shared/VideoRenderer.swift in Sources */,
+				6EE0A3D5680E8D1615AEB26F /* Shared/WireProtocol.swift in Sources */,
+				2995CE86B232E7B457457FB6 /* iPad/ReceiverModel.swift in Sources */,
+				7696DBE1D64817753198301A /* iPad/SideLinkReceiverApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		03957074A34A79EC1F77D00E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.3;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.sidelink.mac;
+				PRODUCT_NAME = SideLink;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = Mac/VirtualDisplay.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5283471FF90C511CFE244FFF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+			};
+			name = Release;
+		};
+		98ADFD0A61C887344A15375C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = W9WJX85QH4;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iPad/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.sidelink.receiver;
+				PRODUCT_NAME = SideLinkReceiver;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		A50A73622F3AA6370822877A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.3;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.sidelink.mac;
+				PRODUCT_NAME = SideLink;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OBJC_BRIDGING_HEADER = Mac/VirtualDisplay.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AB52CB08E0FDF02BF6C67C33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+			};
+			name = Debug;
+		};
+		EB54EA610ED523FAAF737EFC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = W9WJX85QH4;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iPad/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.sidelink.receiver;
+				PRODUCT_NAME = SideLinkReceiver;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4BA304E783CFBB9FA6E56552 /* Build configuration list for PBXProject "SideLink" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB52CB08E0FDF02BF6C67C33 /* Debug */,
+				5283471FF90C511CFE244FFF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D37ED2614248FDF276CBC52E /* Build configuration list for PBXNativeTarget "SideLinkReceiver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98ADFD0A61C887344A15375C /* Debug */,
+				EB54EA610ED523FAAF737EFC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DF6066EB82B0F735B969D469 /* Build configuration list for PBXNativeTarget "SideLink" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A50A73622F3AA6370822877A /* Debug */,
+				03957074A34A79EC1F77D00E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
 }

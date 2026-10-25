@@ -2,7 +2,7 @@
 
 A Swift/SwiftUI Mac host and iPad receiver for an extended desktop without a shared Apple ID. A small Objective-C adapter isolates the private macOS virtual-display API.
 
-**Status:** both app targets compile, all eight protocol tests pass, and local TLS pairing was verified with matching and incorrect keys. A real Mac-to-iPad streaming session has **not yet been verified**. The virtual-display and encoder probes failed in the execution environment; their runtime cause remains to be isolated on the actual devices.
+**Status:** both app targets compile, all ten protocol tests and six local network checks pass, including six-character pairing through the USB bridge and incorrect-code rejection. A real Mac-to-iPad streaming session has **not yet been verified**. The virtual-display and encoder probes failed in the execution environment; their runtime cause remains to be isolated on the actual devices.
 
 ## Open the project
 
@@ -17,8 +17,8 @@ Deployment targets are compatibility goals, not verified device support.
 ## Install and connect
 
 1. Open SideLink.xcodeproj in Xcode. Select SideLinkReceiver, choose your own development team in Signing & Capabilities, and use a unique bundle identifier if required. Select a connected iPad and build/run. Complete device trust or Developer Mode setup if Xcode requests it.
-2. Open the iPad app and tap **Start receiving**. Keep it in the foreground.
-3. Open Build/SideLink.app on the Mac. Enter the iPad's 32-character pairing key. Spaces and hyphens are accepted. The key is stored in the iPad Keychain; the Mac keeps it only in memory in this preview. **New key** revokes the previous key.
+2. Open the updated iPad app; receiving starts automatically. Keep it in the foreground.
+3. Open Build/SideLink.app on the Mac. Enter the iPad's six-character pairing code, for example K7M4QX. Case, spaces and hyphens are ignored. Codes refresh after five minutes while disconnected, or after five unsuccessful attempts. **New Pairing Code** revokes the previous code. Rebuild both apps: old long-key versions are incompatible.
 4. Choose USB-C, Wi-Fi, or Auto. For USB, use a USB-C-to-USB-C data cable, unlock the iPad, and accept Trust This Computer. Refresh the USB list in the Mac app. For Wi-Fi, select the nearby iPad or enter its IP address; the LAN must permit device-to-device connections.
 5. Click **Connect iPad**. Grant Screen Recording permission when requested, then quit/reopen the Mac app if required. Allow Local Network permission on both devices when prompted.
 6. If streaming starts, arrange SideLink iPad in System Settings → Displays and drag a Mac window onto it. Control it using the Mac keyboard and pointer.
@@ -42,6 +42,7 @@ Xcode with macOS/iOS SDKs is required. No dependencies are downloaded.
 ./Scripts/build.sh mac
 ./Scripts/build.sh ipad
 ./Scripts/test.sh protocol
+./Scripts/test.sh network
 ./Scripts/test.sh native
 ```
 
@@ -54,8 +55,8 @@ The Mac build produces Build/SideLink.app. The iPad script performs an unsigned 
 - Virtual-display creation uses private CoreGraphics APIs, may change with macOS updates, and prevents Mac App Store distribution.
 - H.264 hardware encoding is preferred, with a software attempt if hardware initialization fails. Neither encoding path initialized successfully in the execution test environment.
 - USB tunnelling, full display capture, iPad decoding, repeated reconnects, latency, thermal behaviour and older hardware still require physical-device verification.
-- Pairing uses a 128-bit key, not QR pairing or a short numeric code.
-- TLS 1.2 PSK with AES-128-GCM protects both transports. This initial cipher does not provide forward secrecy. There is no certificate-verification bypass, cloud relay, analytics or account service.
+- Pairing uses a temporary six-character code and TLS 1.2 ECDHE-PSK with ChaCha20-Poly1305 on both transports. Codes have 30 bits of entropy; PBKDF2 slows guessing but does not increase that entropy. This is not an audited PAKE implementation; see Docs/PROTOCOL.md for limitations.
+- There is no certificate-verification bypass, cloud relay, analytics or account service.
 - One landscape iPad and one display. No audio, touch/Pencil forwarding, portrait switching, internet relay, or seamless USB hot-plug migration.
 - The receiver stops on backgrounding and keeps the screen awake only while receiving.
 - Received FPS counts frames admitted to the presentation queue, not physical display refresh or glass-to-glass latency.

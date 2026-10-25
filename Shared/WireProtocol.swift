@@ -1,4 +1,5 @@
 import Foundation
+import CommonCrypto
 
 enum LinkError: LocalizedError {
     case message(String)
@@ -52,12 +53,12 @@ struct PacketParser {
 }
 
 struct ReceiverHello: Codable {
-    var version = 1
+    var version = 2
     var name: String
     var width: Int
     var height: Int
     func validate() throws {
-        guard version == 1 else { throw LinkError.message("Protocol versions differ. Update both apps.") }
+        guard version == 2 else { throw LinkError.message("Protocol versions differ. Update both apps.") }
         guard (320...8192).contains(width), (320...8192).contains(height), name.count <= 128 else {
             throw LinkError.message("Receiver reported invalid screen dimensions.")
         }
@@ -99,16 +100,45 @@ extension Data {
         return UInt32(self[i]) << 24 | UInt32(self[i + 1]) << 16 | UInt32(self[i + 2]) << 8 | UInt32(self[i + 3])
     }
     static func pairingKey(_ text: String) throws -> Data {
-        let compact = text.filter { !$0.isWhitespace && $0 != "-" }
-        guard compact.count == 32, compact.allSatisfy({ $0.isASCII && $0.isHexDigit }) else {
-            throw LinkError.message("Enter the 32-character pairing key shown on the iPad.")
+        let code = try PairingCode.normalized(text)
+        let password = Array(code.utf8)
+        let salt = Array("SideLink-pairing-v2".utf8)
+        var bytes = [UInt8](repeating: 0, count: 32)
+        let result = password.withUnsafeBytes { password in
+            salt.withUnsafeBytes { salt in
+                CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2),
+                    password.baseAddress!.assumingMemoryBound(to: Int8.self), password.count,
+                    salt.baseAddress!.assumingMemoryBound(to: UInt8.self), salt.count,
+                    CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), 200_000, &bytes, bytes.count)
+            }
         }
-        var result = Data(); var cursor = compact.startIndex
-        while cursor < compact.endIndex {
-            let next = compact.index(cursor, offsetBy: 2)
-            guard let byte = UInt8(compact[cursor..<next], radix: 16) else { throw LinkError.message("Invalid pairing key.") }
-            result.append(byte); cursor = next
+        guard result == kCCSuccess else { throw LinkError.message("Could not prepare the pairing code.") }
+        return Data(bytes)
+    }
+}
+
+/// A short-lived pairing credential; it is not a permanent device password.
+struct PairingCode {
+    static let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+    static func normalized(_ text: String) throws -> String {
+        let compact = text.filter { !$0.isWhitespace && $0 != "-" }.uppercased()
+        guard compact.count == 6, compact.allSatisfy({ $0.isASCII && alphabet.contains($0) }) else {
+            throw LinkError.message("Enter the six-character code shown on your iPad, for example K7M4QX. Codes don't use 0, 1, I or O.")
         }
-        return result
+        return compact
+    }
+}
+
+struct PairingWindow {
+    static let lifetime: TimeInterval = 300
+    static let maximumAttempts = 5
+    let expiresAt: Date
+    private(set) var attempts = 0
+    init(now: Date = Date()) { expiresAt = now.addingTimeInterval(Self.lifetime) }
+    func secondsRemaining(now: Date = Date()) -> Int { max(0, Int(ceil(expiresAt.timeIntervalSince(now)))) }
+    mutating func reserveAttempt(now: Date = Date()) -> Bool {
+        guard now < expiresAt, attempts < Self.maximumAttempts else { return false }
+        attempts += 1
+        return true
     }
 }

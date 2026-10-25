@@ -4,102 +4,229 @@ import SwiftUI
     @StateObject private var model = HostModel()
     var body: some Scene {
         WindowGroup("SideLink") {
-            HostView(model: model).frame(minWidth: 760, minHeight: 620).task { model.discover() }
+            HostView(model: model)
+                .frame(minWidth: 620, idealWidth: 680, minHeight: 680, idealHeight: 760)
+                .task { model.discover() }
         }
+        .windowToolbarStyle(.unified)
         .commands { CommandGroup(replacing: .newItem) {} }
     }
 }
 
 struct HostView: View {
     @ObservedObject var model: HostModel
-    private let accent = Color(red: 0.36, green: 0.89, blue: 0.73)
+
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 24) {
-                Label("SideLink", systemImage: "rectangle.connected.to.line.below").font(.title2.bold())
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("A little more\nroom to think.").font(.system(size: 31, weight: .semibold, design: .rounded))
-                    Text("Your iPad. Your second screen.").foregroundColor(.white.opacity(0.55))
-                }
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12).stroke(accent.opacity(0.7), lineWidth: 2).frame(width: 153, height: 105).offset(x: -26, y: -15)
-                    RoundedRectangle(cornerRadius: 10).fill(Color(red: 0.10, green: 0.22, blue: 0.23)).frame(width: 98, height: 128).overlay(RoundedRectangle(cornerRadius: 10).stroke(accent, lineWidth: 2)).offset(x: 66, y: 25)
-                    Image(systemName: "arrow.right").font(.title).foregroundColor(accent).offset(x: 8, y: 5)
-                }.frame(height: 185).frame(maxWidth: .infinity)
-                Spacer()
-                Label("No shared Apple ID", systemImage: "person.crop.circle.badge.checkmark")
-                Label("Encrypted device connection", systemImage: "lock.shield")
-                Text("DEVELOPER PREVIEW · 0.1").font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundColor(.white.opacity(0.4))
-            }.padding(30).frame(width: 280).foregroundColor(.white).background(Color(red: 0.055, green: 0.12, blue: 0.14))
-
+        VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    HStack {
-                        Text("Extend your desktop").font(.title2.bold())
-                        Spacer()
-                        Circle().fill(model.streaming ? accent : Color.secondary.opacity(0.4)).frame(width: 8, height: 8)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(model.status).font(.headline)
-                        Text(model.detail).font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.primary.opacity(0.035)).cornerRadius(12)
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("CONNECTION").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-                        Picker("Connection", selection: $model.mode) { ForEach(ConnectionMode.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).labelsHidden()
-                        if model.mode != .wifi {
-                            HStack {
-                                Picker("USB device", selection: $model.selectedUSB) {
-                                    Text("Select USB device").tag(-1)
-                                    ForEach(model.usbDevices) { Text($0.label).tag($0.id) }
-                                }.labelsHidden()
-                                Button { model.refreshUSB() } label: { Image(systemName: "arrow.clockwise") }.help("Refresh USB devices")
-                            }
-                            Text(model.usbMessage).font(.caption).foregroundColor(.secondary)
-                        }
-                        if model.mode != .usb {
-                            Picker("Nearby iPad", selection: $model.selectedReceiver) {
-                                Text("Select nearby iPad").tag("")
-                                ForEach(model.nearby) { Text($0.name).tag($0.id) }
-                            }.labelsHidden()
-                            TextField("Or enter iPad IP address", text: $model.manualAddress).textFieldStyle(.roundedBorder)
-                            if let error = model.discoveryError { Text(error).font(.caption).foregroundColor(.secondary) }
-                        }
-                        if model.mode == .auto {
-                            Toggle("Allow Wi-Fi fallback if USB disconnects", isOn: $model.allowWiFiFallback).font(.caption)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("PAIRING KEY").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-                        SecureField("Key shown on your iPad", text: $model.pairingKey).textFieldStyle(.roundedBorder).disabled(model.active)
-                        Text("Open the receiver on your iPad and enter its 32-character key. The key stays in memory on this Mac.").font(.caption).foregroundColor(.secondary)
-                    }
-                    Picker("Quality", selection: $model.quality) { ForEach(Quality.allCases) { Text($0.rawValue).tag($0) } }.disabled(model.active)
-                    if model.streaming {
-                        Text(model.encoderMode).font(.caption).foregroundColor(.secondary)
-                        HStack(spacing: 18) {
-                            metric("CONNECTION", model.activeTransport)
-                            metric("RESOLUTION", model.dimensions)
-                            metric("RECEIVED FPS", "\(model.framesPerSecond)")
-                        }
-                        Text("A static desktop may send fewer frames. Frame rate is not an end-to-end latency measurement.").font(.caption2).foregroundColor(.secondary)
-                    }
-                    HStack {
-                        if model.active {
-                            Button("Disconnect") { model.disconnect() }
-                            Button("Switch connection") { model.switchTransport() }.buttonStyle(.borderedProminent)
-                        } else {
-                            Button(model.stopping ? "Stopping…" : "Connect iPad") { model.connect() }.buttonStyle(.borderedProminent).disabled(model.stopping)
-                        }
-                        Spacer()
-                        Button("Display settings") { model.openDisplaySettings() }.buttonStyle(.link)
-                    }
-                    Text("USB-C requires a data cable and a trusted, unlocked iPad. Transport switching reconnects the display in this preview.").font(.caption2).foregroundColor(.secondary)
-                }.padding(30)
-            }.frame(maxWidth: .infinity)
+                VStack(spacing: 24) {
+                    header
+                    connectionSettings
+                    pairingSettings
+                    displaySettings
+                    if model.streaming { connectionDetails }
+                }
+                .frame(maxWidth: 560)
+                .padding(.horizontal, 32)
+                .padding(.top, 24)
+                .padding(.bottom, 28)
+                .frame(maxWidth: .infinity)
+            }
+            Divider()
+            actions
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+        .toolbar {
+            ToolbarItem {
+                Button { model.openDisplaySettings() } label: {
+                    Label("Display Settings", systemImage: "display")
+                }.help("Arrange your displays in System Settings")
+            }
         }
     }
-    private func metric(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) { Text(label).font(.system(size: 9, weight: .semibold)).foregroundColor(.secondary); Text(value).font(.system(.callout, design: .monospaced)) }
+
+    private var header: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "laptopcomputer")
+                    .font(.system(size: 67, weight: .ultraLight))
+                Image(systemName: model.streaming ? "link" : "ellipsis")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundColor(model.streaming ? .accentColor : .secondary)
+                    .frame(width: 28)
+                Image(systemName: "ipad.landscape")
+                    .font(.system(size: 52, weight: .ultraLight))
+            }
+            .foregroundStyle(.secondary)
+            .frame(height: 92)
+            .accessibilityHidden(true)
+
+            Text("Extend Your Display")
+                .font(.system(size: 25, weight: .bold))
+            Text("Use your iPad as a second display for your Mac.")
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    if model.active && !model.streaming {
+                        ProgressView().controlSize(.small).scaleEffect(0.7).frame(width: 12, height: 12)
+                    } else {
+                        Image(systemName: model.streaming ? "checkmark.circle.fill" : "circle.fill")
+                            .font(.system(size: model.streaming ? 12 : 6))
+                            .foregroundColor(model.streaming ? .green : .secondary)
+                    }
+                    Text(model.status).font(.callout.weight(.medium))
+                }
+                Text(model.detail)
+                    .font(.callout).foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }.padding(.top, 4)
+        }
+    }
+
+    private var connectionSettings: some View {
+        settingsSection("Connection") {
+            settingsRow("Connect using") {
+                Picker("Connect using", selection: $model.mode) {
+                    ForEach(ConnectionMode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 258)
+                .disabled(model.stopping)
+            }
+            if model.mode != .wifi {
+                Divider()
+                settingsRow("USB device") {
+                    Picker("USB device", selection: $model.selectedUSB) {
+                        Text(model.usbDevices.isEmpty ? "No iPad Connected" : "Choose a Device").tag(-1)
+                        ForEach(model.usbDevices) { Text($0.label).tag($0.id) }
+                    }.labelsHidden().frame(maxWidth: 240)
+                    Button { model.refreshUSB() } label: { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Refresh USB devices")
+                        .help("Refresh USB devices")
+                }
+                Text(model.usbMessage)
+                    .font(.caption).foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if model.mode != .usb {
+                Divider()
+                settingsRow("Nearby iPad") {
+                    Picker("Nearby iPad", selection: $model.selectedReceiver) {
+                        Text(model.nearby.isEmpty ? "No iPad Found" : "Choose an iPad").tag("")
+                        ForEach(model.nearby) { Text($0.name).tag($0.id) }
+                    }.labelsHidden().frame(maxWidth: 270)
+                }
+                DisclosureGroup("Connect using an IP address") {
+                    TextField("iPad IP address", text: $model.manualAddress)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel("iPad IP address")
+                        .padding(.top, 6)
+                }.font(.callout).foregroundColor(.secondary)
+                if let error = model.discoveryError {
+                    Text(error).font(.caption).foregroundColor(.secondary)
+                }
+            }
+            if model.mode == .auto {
+                Divider()
+                Toggle("Use Wi-Fi if USB disconnects", isOn: $model.allowWiFiFallback)
+                    .toggleStyle(.switch).controlSize(.small)
+            }
+        }
+    }
+
+    private var pairingSettings: some View {
+        settingsSection("Pairing") {
+            settingsRow("Pairing code") {
+                TextField("K7M4QX", text: $model.pairingKey)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 270)
+                    .disabled(model.active)
+                    .font(.system(.body, design: .monospaced))
+                    .onChange(of: model.pairingKey) { text in
+                        let normalized = text.filter { !$0.isWhitespace && $0 != "-" }.uppercased()
+                        if model.pairingKey != normalized { model.pairingKey = normalized }
+                    }
+                    .accessibilityLabel("Six-character pairing code from your iPad")
+            }
+            Text("Enter the six-character code shown in SideLink on your iPad. Codes refresh every five minutes while waiting to connect.")
+                .font(.caption).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var displaySettings: some View {
+        settingsSection("Display") {
+            settingsRow("Quality") {
+                Picker("Display quality", selection: $model.quality) {
+                    ForEach(Quality.allCases) { Text($0.rawValue).tag($0) }
+                }.labelsHidden().frame(width: 180).disabled(model.active)
+            }
+            Text(qualityDescription)
+                .font(.caption).foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var qualityDescription: String {
+        switch model.quality {
+        case .compatibility: return "A lower resolution for older devices and slower connections."
+        case .balanced: return "A balance of clarity and responsiveness for everyday use."
+        case .smooth: return "A higher frame rate for smoother movement. Uses more power and bandwidth."
+        }
+    }
+
+    private var connectionDetails: some View {
+        DisclosureGroup("Connection Details") {
+            VStack(spacing: 9) {
+                detailRow("Connection", model.activeTransport)
+                detailRow("Resolution", model.dimensions)
+                detailRow("Received frame rate", "\(model.framesPerSecond) fps")
+                detailRow("Encoder", model.encoderMode)
+                Text("A static desktop may send fewer frames. This is not an end-to-end latency measurement.")
+                    .font(.caption).foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }.padding(.top, 12)
+        }.font(.callout)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 12) {
+            Label("Encrypted connection", systemImage: "lock.fill")
+                .font(.caption).foregroundColor(.secondary)
+            Spacer()
+            if model.active {
+                Button("Disconnect") { model.disconnect() }.keyboardShortcut(.cancelAction)
+                Button("Switch Connection") { model.switchTransport() }
+                    .buttonStyle(.borderedProminent).disabled(model.stopping)
+            } else {
+                Button(model.stopping ? "Disconnecting…" : "Connect") { model.connect() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(model.stopping || model.pairingKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }.padding(.horizontal, 24).padding(.vertical, 16)
+    }
+
+    private func settingsSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.headline).padding(.leading, 2)
+            GroupBox {
+                VStack(alignment: .leading, spacing: 12, content: content)
+                    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+    private func settingsRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 12) {
+            Text(title).fixedSize()
+            Spacer(minLength: 12)
+            content()
+        }.frame(minHeight: 24)
+    }
+    private func detailRow(_ title: String, _ value: String) -> some View {
+        HStack { Text(title).foregroundColor(.secondary); Spacer(); Text(value).textSelection(.enabled) }
     }
 }

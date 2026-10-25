@@ -1,5 +1,7 @@
 import Foundation
 import Network
+import Security
+import Darwin
 import VideoToolbox
 import CoreMedia
 
@@ -10,7 +12,7 @@ final class TestResult {
     var value: String? { lock.lock(); defer { lock.unlock() }; return _value }
 }
 
-func testTLS(wrongKey: Bool) throws {
+func testTLS(wrongKey: Bool, throughUSB: Bool = false) throws {
     let key = try Data.pairingKey(LinkSecurity.newKey())
     let peerKey = wrongKey ? try Data.pairingKey(LinkSecurity.newKey()) : key
     let parameters = LinkSecurity.parameters(key: key)
@@ -36,22 +38,90 @@ func testTLS(wrongKey: Bool) throws {
     guard ready.wait(timeout: .now() + 5) == .success, let port = listener.port else {
         throw LinkError.message(result.value ?? "Could not bind local TLS test listener.")
     }
-    let client = SecureConnection(NWConnection(host: "127.0.0.1", port: port, using: LinkSecurity.parameters(key: peerKey)))
+    var destination = port
+    var tunnel: USBTunnel?
+    if throughUSB {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { throw LinkError.message("Could not create proxy test socket") }
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = port.rawValue.bigEndian
+        inet_pton(AF_INET, "127.0.0.1", &address.sin_addr)
+        let connected = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        guard connected == 0 else { close(fd); throw LinkError.message("Proxy receiver socket failed") }
+        let adapter = USBTunnel(fd: fd); tunnel = adapter
+        let opened = DispatchSemaphore(value: 0)
+        var proxyPort: UInt16?
+        adapter.start { outcome in
+            if case .success(let port) = outcome { proxyPort = port }
+            opened.signal()
+        }
+        guard opened.wait(timeout: .now() + 6) == .success, let proxyPort = proxyPort else {
+            adapter.stop(); throw LinkError.message("USB bridge did not open")
+        }
+        destination = NWEndpoint.Port(rawValue: proxyPort)!
+    }
+    defer { tunnel?.stop() }
+    let client = SecureConnection(NWConnection(host: "127.0.0.1", port: destination, using: LinkSecurity.parameters(key: peerKey)), handshakeTimeout: 3)
     defer { client.cancel() }
     let payload = Data("sidelink-authenticated-loopback".utf8)
     client.onReady = {
         if wrongKey { result.finish("FAIL: incorrect key was authenticated") }
-        else { client.send(Packet(.hello, payload)) }
+        else {
+            guard let metadata = client.connection.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata,
+                  sec_protocol_metadata_get_negotiated_tls_ciphersuite(metadata.securityProtocolMetadata).rawValue == 0xCCAC else {
+                result.finish("FAIL: ephemeral-key cipher was not negotiated"); return
+            }
+            client.send(Packet(.hello, payload))
+        }
     }
     client.onPacket = { packet in
         result.finish(packet.kind == .hello && packet.payload == payload ? "PASS" : "FAIL: payload mismatch")
     }
     client.onClose = { reason in result.finish(wrongKey ? "PASS" : "FAIL: \(reason)") }
     client.start()
-    let deadline = Date().addingTimeInterval(wrongKey ? 22 : 8)
+    let deadline = Date().addingTimeInterval(8)
     while result.value == nil && Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
     guard result.value == "PASS" else { throw LinkError.message(result.value ?? "TLS handshake timed out.") }
-    print("PASS: \(wrongKey ? "wrong pairing key rejected" : "authenticated TLS round trip")")
+    print("PASS: \(throughUSB ? "USB bridge" : "direct") · \(wrongKey ? "wrong pairing code rejected" : "six-character pairing with ECDHE-PSK")")
+}
+
+func testUnresponsivePeer() throws {
+    let parameters = NWParameters.tcp
+    parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+    let listener = try NWListener(using: parameters)
+    let queue = DispatchQueue(label: "unresponsive-peer")
+    let bound = DispatchSemaphore(value: 0)
+    var accepted: NWConnection?
+    listener.stateUpdateHandler = { state in if case .ready = state { bound.signal() } }
+    listener.newConnectionHandler = { connection in accepted = connection; connection.start(queue: queue) }
+    listener.start(queue: queue)
+    defer { listener.cancel(); accepted?.cancel() }
+    guard bound.wait(timeout: .now() + 5) == .success, let port = listener.port else { throw LinkError.message("Test listener did not open") }
+    let key = try Data.pairingKey(LinkSecurity.newKey())
+    let client = SecureConnection(NWConnection(host: "127.0.0.1", port: port, using: LinkSecurity.parameters(key: key)), handshakeTimeout: 1)
+    let result = TestResult(); let complete = DispatchSemaphore(value: 0)
+    client.onClose = { reason in result.finish(reason); complete.signal() }
+    client.start(); defer { client.cancel() }
+    guard complete.wait(timeout: .now() + 4) == .success,
+          result.value?.contains("Pairing did not complete") == true else {
+        throw LinkError.message("Unresponsive peer did not fail with a pairing-stage message")
+    }
+    print("PASS: unresponsive handshake has a bounded deadline and actionable error")
+}
+
+func testCodeGeneration() throws {
+    var codes = Set<String>()
+    for _ in 0..<1000 {
+        let code = try LinkSecurity.newKey()
+        guard try PairingCode.normalized(code) == code else { throw LinkError.message("Generated invalid code") }
+        codes.insert(code)
+    }
+    guard codes.count > 990 else { throw LinkError.message("Generated codes are unexpectedly repetitive") }
+    print("PASS: random six-character code generation")
 }
 
 func testHardwareVideo() throws {
@@ -124,11 +194,15 @@ func testHardwareVideo() throws {
 }
 
 var failures = 0
-let tests: [(String, () throws -> Void)] = [
+var tests: [(String, () throws -> Void)] = [
+    ("Code generation", testCodeGeneration),
     ("TLS round trip", { try testTLS(wrongKey: false) }),
     ("TLS wrong key", { try testTLS(wrongKey: true) }),
-    ("Hardware video", testHardwareVideo)
+    ("USB TLS round trip", { try testTLS(wrongKey: false, throughUSB: true) }),
+    ("USB wrong code", { try testTLS(wrongKey: true, throughUSB: true) }),
+    ("Unresponsive peer", testUnresponsivePeer)
 ]
+if !CommandLine.arguments.contains("--network-only") { tests.append(("Hardware video", testHardwareVideo)) }
 for (name, test) in tests {
     do { try test() } catch { print("FAIL: \(name): \(error.localizedDescription)"); failures += 1 }
 }

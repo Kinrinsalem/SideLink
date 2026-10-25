@@ -34,18 +34,34 @@ final class WireTests: XCTestCase {
         XCTAssertTrue(try parser.append(Data(data.dropLast())).isEmpty)
         XCTAssertEqual(try parser.append(Data(data.suffix(1))).first?.payload, Data([1, 2, 3]))
     }
-    func testPairingKeyParsingRejectsWeakOrMalformedInput() throws {
-        let bytes = try Data.pairingKey("0011 2233 4455 6677-8899 aabb ccdd eeff")
-        XCTAssertEqual(bytes, Data([0,17,34,51,68,85,102,119,136,153,170,187,204,221,238,255]))
-        for invalid in ["123456", String(repeating: "z", count: 32), String(repeating: "１", count: 32), ""] {
-            XCTAssertThrowsError(try Data.pairingKey(invalid))
+    func testPairingCodeAcceptsCaseAndSpacing() throws {
+        XCTAssertEqual(try PairingCode.normalized("k7m-4qx"), "K7M4QX")
+        XCTAssertEqual(try PairingCode.normalized(" k7 m4 qx "), "K7M4QX")
+        XCTAssertEqual(try Data.pairingKey("k7m4qx"), try Data.pairingKey("K7M4QX"))
+        XCTAssertEqual(try Data.pairingKey("K7M4QX").count, 32)
+        XCTAssertNotEqual(try Data.pairingKey("K7M4QX"), try Data.pairingKey("K7M4QY"))
+    }
+    func testPairingCodeRejectsOldKeysAndAmbiguousCharacters() {
+        for invalid in ["123456", "K7M4Q", "K7M4QXX", "K7M4Q!", "K7M4Q0", "K7M4QI", "K7M4QO", "Ｋ7M4QX", String(repeating: "A", count: 32), ""] {
+            XCTAssertThrowsError(try PairingCode.normalized(invalid))
         }
+    }
+    func testPairingWindowExpiresAndBoundsAttempts() {
+        let start = Date(timeIntervalSince1970: 1000)
+        var window = PairingWindow(now: start)
+        XCTAssertEqual(window.secondsRemaining(now: start), 300)
+        for _ in 0..<5 { XCTAssertTrue(window.reserveAttempt(now: start)) }
+        XCTAssertFalse(window.reserveAttempt(now: start))
+        window = PairingWindow(now: start)
+        XCTAssertTrue(window.reserveAttempt(now: start.addingTimeInterval(299)))
+        XCTAssertFalse(window.reserveAttempt(now: start.addingTimeInterval(300)))
+        XCTAssertEqual(window.secondsRemaining(now: start.addingTimeInterval(400)), 0)
     }
     func testHandshakeVersionAndDimensions() throws {
         var hello = ReceiverHello(name: "Test iPad", width: 2048, height: 1536)
         XCTAssertNoThrow(try hello.validate())
-        hello.version = 2; XCTAssertThrowsError(try hello.validate())
-        hello.version = 1; hello.width = -1; XCTAssertThrowsError(try hello.validate())
+        hello.version = 3; XCTAssertThrowsError(try hello.validate())
+        hello.version = 2; hello.width = -1; XCTAssertThrowsError(try hello.validate())
         hello.width = 100_000; XCTAssertThrowsError(try hello.validate())
     }
     func testQualityPreservesAspectAndEvenDimensions() {
