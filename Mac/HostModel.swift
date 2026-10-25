@@ -203,7 +203,7 @@ struct NearbyReceiver: Identifiable {
             guard sessionID == token else { return }
             stageTimeout?.cancel(); stageTimeout = nil
             startingCapture = false; streaming = true
-            status = "Your desktop, extended"
+            status = "Connected"
             detail = "Drag a window onto SideLink iPad. Arrange it in System Settings → Displays."
             dimensions = "\(width) × \(height)"
             statsTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in

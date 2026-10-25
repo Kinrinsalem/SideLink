@@ -4,13 +4,16 @@ The interface uses platform conventions while retaining SideLink's name and iden
 
 ## Mac
 
-- Unified window toolbar and a single focused setup page.
-- System type, semantic foreground/background colors, SF Symbols and standard control sizes.
-- Native GroupBox sections for connection, pairing and display quality.
-- Primary Connect action in a persistent footer; Return activates it and Escape disconnects an active session.
-- IP-address entry and technical diagnostics in disclosure groups.
-- The connection state uses text and symbols as well as color.
-- No promotional sidebar, fixed teal theme or decorative marketing headline.
+- Reference-led two-column setup: display introduction and live status on the left, rounded connection card on the right.
+- Follows the system appearance. Dark uses a black canvas and charcoal card; Light uses semantic window and control backgrounds. No forced color scheme.
+- Native window traffic lights, a quiet SideLink title and an encryption footer.
+- Six visual code boxes backed by one native text field for typing, paste, deletion and accessibility. Input is uppercase and limited to six alphanumeric characters; invalid codes show a hint.
+- No expiry timer on the Mac.
+- Auto / USB-C / Wi-Fi controls, device selection, USB refresh and optional Wi-Fi fallback stay accessible.
+- Prominent Connect action; active sessions expose Switch Connection and Disconnect. Return connects and Escape disconnects.
+- Manual IP address and display quality/diagnostics expand inside the connection card.
+- Layout stacks at narrow window widths and scrolls at smaller heights.
+- Existing V1 Dock icon and connection behavior retained.
 
 ## iPad
 

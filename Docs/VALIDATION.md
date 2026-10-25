@@ -54,3 +54,18 @@ The packaged application passes ad-hoc code-signature verification. LaunchServic
 - Mac master has transparency; iPad master is opaque with a full-bleed background.
 - Both Debug app builds pass; compiled icon assets and Info.plist icon references verified in each bundle.
 - Updated Build/SideLink.app and verified its ad-hoc signature. Physical iPad installation remains a separate device-readiness check.
+
+## Dock icon loading — 2026-10-25
+
+- Confirmed the packaged app includes a readable AppIcon.icns and correct bundle icon references.
+- Added an application delegate that loads AppIcon.icns directly from the running bundle and sets NSApplication.applicationIconImage after launch, avoiding dependency on a cached Dock icon for the running app.
+- Mac Debug build passed and refreshed Build/SideLink.app passed strict code-signature verification.
+- Live Dock appearance requires quitting the already-running copy and launching this updated build; it was not verified from the execution environment. The cached-icon explanation remains a hypothesis, not a reproduced root cause.
+
+## Desktop reference UI — 2026-10-25
+
+- Replaced the single-column settings page with the approved introduction/connection-card layout, six visual code boxes and prominent primary action.
+- Follows system Light/Dark appearance; no timer is displayed. Preserved USB/Wi-Fi/Auto, fallback, device selectors, manual IP, quality, status, disconnect and transport switching.
+- Uses a single native text field behind the code boxes; normalizes paste and typing to six uppercase alphanumeric characters. Visual code boxes are hidden from accessibility to avoid duplicate reading.
+- Mac Debug build passed, including Intel and Apple Silicon compilation. Packaged Build/SideLink.app passes strict code-signature verification.
+- Live window layout, keyboard interaction and VoiceOver have not been verified in the execution environment. No end-to-end streaming claim is made by this UI build.
