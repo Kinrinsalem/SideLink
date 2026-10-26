@@ -69,3 +69,11 @@ The packaged application passes ad-hoc code-signature verification. LaunchServic
 - Uses a single native text field behind the code boxes; normalizes paste and typing to six uppercase alphanumeric characters. Visual code boxes are hidden from accessibility to avoid duplicate reading.
 - Mac Debug build passed, including Intel and Apple Silicon compilation. Packaged Build/SideLink.app passes strict code-signature verification.
 - Live window layout, keyboard interaction and VoiceOver have not been verified in the execution environment. No end-to-end streaming claim is made by this UI build.
+
+## Permission flow and DMG — 2026-10-25
+
+- Confirmed the current ad-hoc app's designated requirement is tied to code hashes. No valid code-signing identities were available in the session. Stable consent across rebuilt versions is not established.
+- Screen Recording is still checked with CGPreflightScreenCaptureAccess; a persistent preference limits explicit CGRequestScreenCaptureAccess calls and never represents a granted permission. A Settings action is provided when access is missing.
+- Mac Debug build passed. Nested debug/preview dylibs and the containing app are signed inside-out, and strict signature verification passed.
+- Created Build/SideLink-0.1.0.dmg using an HFS+ staging image and compressed UDZO conversion; hdiutil checksum verification passed. Includes the app, an Applications symlink and installation notes.
+- Permission persistence and Finder drag-install were not exercised on the user's desktop. No privacy database or system permission was modified.

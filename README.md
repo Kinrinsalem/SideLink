@@ -25,6 +25,16 @@ Deployment targets are compatibility goals, not verified device support.
 
 The connection protocol uses no Apple Account. Apple development signing may still be required to install the development app on your iPad.
 
+## Mac installer and Screen Recording
+
+Open `Build/SideLink-0.1.0.dmg`, quit SideLink, drag the app to Applications, eject the disk, and run `/Applications/SideLink.app`. Use that installed copy consistently.
+
+SideLink checks the real macOS Screen Recording permission every time you connect. It remembers requesting permission, so subsequent attempts show an **Open Screen Recording Settings** action instead of explicitly requesting again. This preference does not grant or bypass permission. Follow macOS's quit/reopen instruction after enabling access. If an old entry is enabled but no longer matches a rebuilt app, remove that entry and add the installed app again.
+
+The provided preview is ad-hoc signed and not notarized. Its code identity changes across rebuilds, which can invalidate an earlier privacy grant. A stable signing certificate is needed for consistent identity across updates; macOS can still require consent again under its own policies. No valid signing identity was available to the build session.
+
+To rebuild and package: `./Scripts/build.sh dmg`. To package the existing app without rebuilding: `./Scripts/package-dmg.sh`. For certificate signing, set `SIDELINK_SIGNING_IDENTITY` to an available code-signing identity before building. Public distribution additionally requires appropriate Developer ID signing and notarization; this script does not notarize.
+
 ## Modes
 
 - Auto prefers the selected USB device at connection time, otherwise Wi-Fi.

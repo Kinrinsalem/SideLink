@@ -24,6 +24,7 @@ struct NearbyReceiver: Identifiable {
     @Published var selectedUSB: Int = -1
     @Published var status = "Ready to extend your desktop"
     @Published var detail = "Open SideLink on your iPad to get started."
+    @Published var needsScreenRecordingPermission = false
     @Published var active = false
     @Published var streaming = false
     @Published var stopping = false
@@ -92,12 +93,22 @@ struct NearbyReceiver: Identifiable {
         let key: Data
         do { key = try Data.pairingKey(pairingKey) }
         catch { status = "Check the pairing code"; detail = error.localizedDescription; return }
-        guard CGPreflightScreenCaptureAccess() else {
-            CGRequestScreenCaptureAccess()
-            status = "Screen Recording permission needed"
-            detail = "Enable SideLink in System Settings → Privacy & Security → Screen Recording, then quit and reopen SideLink."
-            return
+        // macOS remains the source of truth; this flag only remembers showing the prompt.
+        if !CGPreflightScreenCaptureAccess() {
+            let defaults = UserDefaults.standard
+            let requestKey = "screenRecordingPermissionRequested"
+            if !defaults.bool(forKey: requestKey) {
+                defaults.set(true, forKey: requestKey)
+                _ = CGRequestScreenCaptureAccess()
+            }
+            guard CGPreflightScreenCaptureAccess() else {
+                needsScreenRecordingPermission = true
+                status = "Screen Recording permission needed"
+                detail = "Allow SideLink in Screen Recording settings, then reopen the installed app if macOS asks. If it is already enabled after an update, remove the old entry and add the installed SideLink app again."
+                return
+            }
         }
+        needsScreenRecordingPermission = false
         sessionID = UUID(); let token = sessionID
         active = true; streaming = false; startingCapture = false
         status = "Connecting…"; detail = "Opening the connection to your iPad."
@@ -246,6 +257,9 @@ struct NearbyReceiver: Identifiable {
         framesPerSecond = 0; acknowledgements = 0; dimensions = "—"; activeTransport = "—"
         startingCapture = false; stopping = false
         encoderMode = "—"
+    }
+    func openScreenRecordingSettings() {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }
     func openDisplaySettings() { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.displays")!) }
 }
