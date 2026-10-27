@@ -26,7 +26,7 @@ struct ReceiverView: View {
         .confirmationDialog("Create a new pairing code?", isPresented: $model.confirmKeyRotation, titleVisibility: .visible) {
             Button("Create New Code", role: .destructive) { model.rotateKey() }
         } message: {
-            Text("Receiving will stop. Enter the new code on your Mac to connect again.")
+            Text("Receiving will stop. Enter the new code on your computer to connect again.")
         }
     }
 
@@ -85,7 +85,7 @@ struct ReceiverView: View {
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Extend your Mac desktop to this iPad\nwith USB-C or Wi-Fi.")
+            Text("Extend your Mac or Windows desktop to this iPad over Wi-Fi. USB-C is available with a Mac.")
                 .font(.body).foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -103,7 +103,7 @@ struct ReceiverView: View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 7) {
                 Text("Connect Your Mac").font(.title2.bold())
-                Text("Enter this pairing code in SideLink on your Mac.")
+                Text("Enter this pairing code in SideLink on your computer.")
                     .font(.subheadline).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -176,7 +176,7 @@ struct ReceiverView: View {
                     Label("SideLink", systemImage: "lock.fill").font(.subheadline.weight(.semibold))
                     if !model.resolution.isEmpty { Text(model.resolution).font(.caption).foregroundColor(.secondary) }
                     Divider().frame(height: 18)
-                    Button("Disconnect") { model.endPeer("You disconnected from the Mac.") }
+                    Button("Disconnect") { model.endPeer("You disconnected from the computer.") }
                         .font(.subheadline).buttonStyle(.borderless)
                     Button {
                         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { model.showControls = false }

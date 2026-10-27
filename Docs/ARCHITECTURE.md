@@ -42,3 +42,8 @@ USB service behaviour and protocol reference:
 https://github.com/libimobiledevice/libusbmuxd
 
 No OpenDisplay source or third-party binaries are included.
+
+
+## Cross-platform adapters — 2026-10-27
+
+`Android/` implements the native Java receiver with NSD, Bouncy Castle ECDHE-PSK and MediaCodec. `Windows/SideLink.Protocol` implements portable C# framing, KDF, TLS, mDNS discovery and Annex-B conversion; `Windows/SideLink.Windows` implements the native host UI, virtual-display setup and capture/encode process. The adapters share protocol 2 with the Swift targets. See [CROSS_PLATFORM.md](CROSS_PLATFORM.md) for the implementation and verification matrix; new transport support is LAN only.

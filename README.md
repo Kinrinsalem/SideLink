@@ -1,8 +1,16 @@
 # SideLink — native developer preview
 
-A Swift/SwiftUI Mac host and iPad receiver for an extended desktop without a shared Apple ID. A small Objective-C adapter isolates the private macOS virtual-display API.
+Native Mac and Windows hosts, with iPad and Android receivers, for an extended desktop without a shared account. A small Objective-C adapter isolates the private macOS virtual-display API.
 
 **Status:** both app targets compile, all ten protocol tests and six local network checks pass, including six-character pairing through the USB bridge and incorrect-code rejection. A real Mac-to-iPad streaming session has **not yet been verified**. The virtual-display and encoder probes failed in the execution environment; their runtime cause remains to be isolated on the actual devices.
+
+## Android and Windows preview
+
+Installable preview builds are in `Build/SideLink-Android-0.2.0-preview.apk` and
+`Build/SideLink-Windows-0.2.0-preview.exe`. The new cross-platform connections use
+Wi-Fi/LAN. Local Swift↔Java, C#↔Swift and C#↔Java TLS interoperability checks pass;
+physical decoding, Windows capture/driver operation and end-to-end display
+sessions remain unverified. See [installation, compatibility and build instructions](Docs/CROSS_PLATFORM.md).
 
 ## Open the project
 
@@ -46,7 +54,7 @@ To rebuild and package: `./Scripts/build.sh dmg`. To package the existing app wi
 
 ## Build and test
 
-Xcode with macOS/iOS SDKs is required. No dependencies are downloaded.
+The Apple targets require Xcode with macOS/iOS SDKs and download no dependencies. Android and Windows toolchains/dependencies are documented in Docs/CROSS_PLATFORM.md.
 
 ```sh
 ./Scripts/build.sh mac
@@ -70,6 +78,6 @@ The Mac build produces Build/SideLink.app. The iPad script performs an unsigned 
 - One landscape iPad and one display. No audio, touch/Pencil forwarding, portrait switching, internet relay, or seamless USB hot-plug migration.
 - The receiver stops on backgrounding and keeps the screen awake only while receiving.
 - Received FPS counts frames admitted to the presentation queue, not physical display refresh or glass-to-glass latency.
-- Windows and Android are future native adapters; they are not implemented here.
+- Windows and Android are implemented as preview adapters. New cross-platform USB transports and physical-device validation are pending.
 
 See Docs/ARCHITECTURE.md, Docs/PROTOCOL.md and Docs/VALIDATION.md.

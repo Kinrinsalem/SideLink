@@ -92,7 +92,7 @@ struct HostView: View {
                 .font(.system(size: 34, weight: .bold))
                 .tracking(-0.9)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Use your iPad as a second display for\nyour Mac, over USB-C or Wi-Fi.")
+            Text("Use your iPad or Android tablet as a second display for your Mac.")
                 .font(.system(size: 18)).foregroundColor(.secondary)
                 .lineSpacing(4)
             VStack(spacing: 8) {
@@ -102,7 +102,7 @@ struct HostView: View {
                     } else if model.streaming {
                         Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
                     }
-                    Text(model.status == "Ready to extend your desktop" ? "Waiting for iPad" : model.status)
+                    Text(model.status == "Ready to extend your desktop" ? "Waiting for your tablet" : model.status)
                         .font(.system(size: 16, weight: .semibold))
                 }
                 Text(model.detail)
@@ -122,16 +122,16 @@ struct HostView: View {
     private var connectionCard: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(model.streaming ? "Your iPad is Connected" : "Connect Your iPad")
+                Text(model.streaming ? "Your Tablet is Connected" : "Connect Your Tablet")
                     .font(.system(size: 25, weight: .bold)).tracking(-0.5)
-                Text("Enter the six-character pairing code shown on your iPad.")
+                Text("Enter the six-character pairing code shown on your tablet.")
                     .font(.system(size: 14)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             pairingCode
                 .padding(.vertical, 2)
             if model.pairingKey.count == 6 && !codeValid {
-                Text("Check the code on your iPad. Codes don’t use 0, 1, I or O.")
+                Text("Check the code on your tablet. Codes don’t use 0, 1, I or O.")
                     .font(.caption).foregroundColor(.secondary)
             }
             connectionMode
@@ -153,9 +153,9 @@ struct HostView: View {
                 .buttonStyle(.plain).foregroundColor(blue)
                 .frame(maxWidth: .infinity)
                 if options.showAddress {
-                    TextField("iPad IP address", text: $model.manualAddress)
+                    TextField("Tablet IP address", text: $model.manualAddress)
                         .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel("iPad IP address")
+                        .accessibilityLabel("Tablet IP address")
                         .disabled(model.active || model.stopping)
                 }
             }
@@ -212,7 +212,7 @@ struct HostView: View {
                 .opacity(0.025)
                 .frame(height: 62)
                 .focused($codeFocused)
-                .accessibilityLabel("Six-character pairing code from your iPad")
+                .accessibilityLabel("Six-character pairing code from your tablet")
                 .onChange(of: model.pairingKey) { text in
                     let value = String(text.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6))
                     if model.pairingKey != value { model.pairingKey = value }
@@ -265,13 +265,13 @@ struct HostView: View {
 
     private var nearbyRow: some View {
         HStack {
-            Text("Nearby iPad").foregroundColor(.secondary)
+            Text("Nearby tablet").foregroundColor(.secondary)
             Spacer(minLength: 8)
             if model.nearby.isEmpty {
                 Text("None found")
             } else {
-                Picker("Nearby iPad", selection: $model.selectedReceiver) {
-                    Text("Choose an iPad").tag("")
+                Picker("Nearby tablet", selection: $model.selectedReceiver) {
+                    Text("Choose a tablet").tag("")
                     ForEach(model.nearby) { Text($0.name).tag($0.id) }
                 }.labelsHidden().frame(maxWidth: 210)
             }
