@@ -6,11 +6,11 @@ Native Mac and Windows hosts, with iPad and Android receivers, for an extended d
 
 ## Android and Windows preview
 
-Installable preview builds are in `Build/SideLink-Android-0.2.0-preview.apk` and
-`Build/SideLink-Windows-0.2.0-preview.exe`. The new cross-platform connections use
-Wi-Fi/LAN. Local Swift↔Java, C#↔Swift and C#↔Java TLS interoperability checks pass;
-physical decoding, Windows capture/driver operation and end-to-end display
-sessions remain unverified. See [installation, compatibility and build instructions](Docs/CROSS_PLATFORM.md).
+The new desktop preview uses one Electron/React interface on Mac and Windows.
+Build and packaging instructions are in [Docs/DESKTOP.md](Docs/DESKTOP.md).
+The Windows installer is `Build/Desktop/SideLink-0.3.0-Windows-x64-Setup.exe`;
+Android remains `Build/SideLink-Android-0.3.1-preview.apk`.
+See [the Windows test guide](Docs/WINDOWS_TEST.md) for Wi-Fi and the new iPad USB path.
 
 ## Open the project
 
@@ -78,6 +78,6 @@ The Mac build produces Build/SideLink.app. The iPad script performs an unsigned 
 - One landscape iPad and one display. No audio, touch/Pencil forwarding, portrait switching, internet relay, or seamless USB hot-plug migration.
 - The receiver stops on backgrounding and keeps the screen awake only while receiving.
 - Received FPS counts frames admitted to the presentation queue, not physical display refresh or glass-to-glass latency.
-- Windows and Android are implemented as preview adapters. New cross-platform USB transports and physical-device validation are pending.
+- Windows and Android are implemented as preview adapters. Windows→iPad USB is implemented for testing; Android USB and physical-device validation remain pending.
 
 See Docs/ARCHITECTURE.md, Docs/PROTOCOL.md and Docs/VALIDATION.md.

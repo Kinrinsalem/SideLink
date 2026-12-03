@@ -47,3 +47,25 @@ No OpenDisplay source or third-party binaries are included.
 ## Cross-platform adapters — 2026-10-27
 
 `Android/` implements the native Java receiver with NSD, Bouncy Castle ECDHE-PSK and MediaCodec. `Windows/SideLink.Protocol` implements portable C# framing, KDF, TLS, mDNS discovery and Annex-B conversion; `Windows/SideLink.Windows` implements the native host UI, virtual-display setup and capture/encode process. The adapters share protocol 2 with the Swift targets. See [CROSS_PLATFORM.md](CROSS_PLATFORM.md) for the implementation and verification matrix; new transport support is LAN only.
+
+## Shared desktop interface — 0.3.0
+
+`Desktop/src` is the single React UI for Mac and Windows: layout, code entry,
+connection choices, statuses, options and system appearance. `Desktop/electron`
+loads only packaged local content and exposes bounded, allowlisted IPC commands.
+The renderer has no Node integration, arbitrary process launch, remote content,
+or direct access to pairing sockets. A preload bridge invokes the main process.
+
+The main process owns one native helper and exchanges newline-delimited JSON
+commands/results/state over inherited pipes. Pairing codes stay in memory and
+are never logged. Native helpers are packaged by architecture under Resources.
+`Mac/DesktopBridge/Engine.swift` adapts HostModel; Windows `DesktopBridge.cs`
+adapts HostSession, Discovery, virtual display setup and UsbMux. Native capture,
+encoding and encryption remain outside Chromium. EOF closes the session; the
+parent bounds helper shutdown to three seconds.
+
+Windows→iPad USB is implemented in `SideLink.Protocol/UsbMux.cs`. It enumerates
+USB-only devices through Apple's Windows service, revalidates device identity,
+opens port 9847 and hands the tunnel stream to the existing TLS client. It needs
+Apple Devices and physical testing. Android has no equivalent accessory transport
+in this preview. See CROSS_PLATFORM.md for the current verification matrix.

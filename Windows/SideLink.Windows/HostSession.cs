@@ -7,12 +7,17 @@ internal sealed class HostSession:IDisposable
     private readonly CancellationTokenSource stop=new();private readonly Link link=new();private readonly SemaphoreSlim frames=new(2,2);private Process? encoder;
     private long lastPacket=Environment.TickCount64;private int inFlight;private long firstFrameDeadline;private VirtualScreen? chosenDisplay;private string? interruption;private bool disposed;
     public event Action<string,string>? Status;
-    public async Task Run(string address,string code,VirtualScreen display,string quality)
+    public async Task Run(string address,string code,VirtualScreen display,string quality,UsbDevice? usb=null)
     {
-        chosenDisplay=display;
+        chosenDisplay=display;Diagnostics.Write("connect",$"Quality {quality}; virtual display {display.Bounds}.");
         try{
             Status?.Invoke("Pairing…","Checking the six-character code.");
-            using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(stop.Token)){timeout.CancelAfter(12000);await Task.Run(()=>link.Connect(address,code,timeout.Token));}
+            using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(stop.Token)){
+                timeout.CancelAfter(12000);
+                if(usb==null)await Task.Run(()=>link.Connect(address,code,timeout.Token));
+                else{var socket=await new UsbMux().Connect(usb,timeout.Token);await Task.Run(()=>link.ConnectUsb(socket,code,timeout.Token));}
+            }
+            Diagnostics.Write("pairing","Encrypted handshake completed.");
             Packet first;
             using(var helloDeadline=new CancellationTokenSource(10000)){
                 using var cancel=helloDeadline.Token.Register(link.Dispose);
@@ -21,6 +26,7 @@ internal sealed class HostSession:IDisposable
             if(first.Kind!=1)throw new IOException("Receiver did not send its display settings.");var hello=Wire.ParseHello(first.Payload);
             int edge=quality=="Compatibility"?1280:1920,fps=quality=="Smooth"?60:30,bitrate=quality=="Compatibility"?3000000:quality=="Smooth"?12000000:8000000;
             double scale=Math.Min(1,(double)edge/Math.Max(hello.Width,hello.Height));int width=Math.Max(320,(int)(hello.Width*scale)/2*2),height=Math.Max(320,(int)(hello.Height*scale)/2*2);
+            Diagnostics.Write("stream",$"Receiver geometry {hello.Width}x{hello.Height}; encoding {width}x{height} at {fps} fps.");
             Status?.Invoke("Preparing Display…","Starting the extended display stream.");
             firstFrameDeadline=Environment.TickCount64+20000;
             var receiving=Task.Run(()=>Receive(stop.Token));var heartbeat=Task.Run(()=>Heartbeat(stop.Token));
@@ -71,7 +77,7 @@ internal sealed class HostSession:IDisposable
             if(!frames.Wait(10000,token))throw new IOException("The tablet is not presenting frames.");
             if(oldSps==null||!sps.SequenceEqual(oldSps)||!pps.SequenceEqual(oldPps!)){link.Send(2,Wire.Json(new{width,height,sps,pps}));oldSps=sps;oldPps=pps;}
             Interlocked.Increment(ref inFlight);link.Send(3,frame);
-            if(!announced){announced=true;Interlocked.Exchange(ref firstFrameDeadline,0);Status?.Invoke("Your desktop, extended","Move a window onto the virtual display in Windows Display Settings.");}
+            if(!announced){Diagnostics.Write("video","First encoded frame sent.");announced=true;Interlocked.Exchange(ref firstFrameDeadline,0);Status?.Invoke("Your desktop, extended","Move a window onto the virtual display in Windows Display Settings.");}
         });
         byte[] buffer=new byte[65536];int count;while((count=encoder.StandardOutput.BaseStream.Read(buffer))>0){token.ThrowIfCancellationRequested();parser.Feed(buffer.AsSpan(0,count));}parser.Finish();encoder.WaitForExit();
         if(!token.IsCancellationRequested)throw new IOException("Video encoder stopped. "+errors.GetAwaiter().GetResult());

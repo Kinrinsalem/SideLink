@@ -2,6 +2,7 @@ import Foundation
 import AppKit
 import Network
 import CoreGraphics
+import Combine
 
 enum ConnectionMode: String, CaseIterable, Identifiable {
     case auto = "Auto", usb = "USB-C", wifi = "Wi-Fi"
@@ -258,6 +259,7 @@ struct NearbyReceiver: Identifiable {
         startingCapture = false; stopping = false
         encoderMode = "—"
     }
+    func stopForDesktopExit() async { await stopSession() }
     func openScreenRecordingSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }

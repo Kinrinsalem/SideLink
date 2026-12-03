@@ -10,16 +10,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.bouncycastle.tls.TlsServerProtocol;
 
 final class Receiver implements AutoCloseable {
-    interface Events{void state(String title,String detail);void code(String code);void video(boolean visible);}
+    interface Events{void state(String title,String detail);void code(String code);void video(boolean visible);void stopped();}
     private final Context context;private final Surface surface;private final Events events;private final int width,height;
     private final AtomicBoolean running=new AtomicBoolean();private volatile ServerSocket listener;private volatile Socket peer;private NsdManager nsd;private NsdManager.RegistrationListener registration;
     private String code;private byte[] key;private long expires;private int attempts;
-    Receiver(Context c,Surface s,int w,int h,Events e){context=c;surface=s;width=w;height=h;events=e;}
+    Receiver(Context c,Surface s,int w,int h,String initialCode,Events e){context=c;surface=s;width=w;height=h;code=initialCode;events=e;}
     void start(){if(!running.compareAndSet(false,true))return;new Thread(this::serve,"SideLink receiver").start();}
     private void rotate() throws Exception {code=Wire.newCode();key=Wire.key(code);expires=System.nanoTime()+300_000_000_000L;attempts=0;events.code(code);}
     private void serve(){
         try{
-            rotate();ServerSocket server=new ServerSocket();listener=server;server.setReuseAddress(true);server.bind(new InetSocketAddress(Wire.PORT));server.setSoTimeout(1000);
+            key=Wire.key(code);expires=System.nanoTime()+300_000_000_000L;attempts=0;events.code(code);if(!running.get())return;ServerSocket server=new ServerSocket();listener=server;server.setReuseAddress(true);server.bind(new InetSocketAddress(Wire.PORT));server.setSoTimeout(1000);
             if(!running.get()){server.close();return;}advertise();
             events.state("Ready for your computer",addresses());
             while(running.get()){
@@ -50,7 +50,7 @@ final class Receiver implements AutoCloseable {
                 finally{peer=null;events.video(false);}
             }
         }catch(Exception ex){if(running.get())events.state("Couldn’t start receiving",ex.getMessage()==null?"Check Local Network permission and retry.":ex.getMessage());}
-        finally{close();}
+        finally{close();events.stopped();}
     }
     private void advertise(){
         nsd=(NsdManager)context.getSystemService(Context.NSD_SERVICE);NsdServiceInfo info=new NsdServiceInfo();info.setServiceName("SideLink · "+Build.MODEL);info.setServiceType("_sidelink._tcp.");info.setPort(Wire.PORT);

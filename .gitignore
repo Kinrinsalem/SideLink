@@ -11,3 +11,11 @@ xcuserdata/
 **/bin/
 **/obj/
 *.keystore
+
+# Shared desktop build output
+Desktop/node_modules/
+Desktop/dist/
+Desktop/native/
+
+# User-facing installer collection
+installables/

@@ -1,4 +1,4 @@
-# SideLink cross-platform preview — 0.2.0
+# SideLink cross-platform preview — desktop 0.3.0 / Android receiver 0.3.1
 
 The Android receiver and Windows host use protocol 2, unchanged on the wire from
 the Mac/iPad apps. There is no shared account, cloud relay or analytics service.
@@ -6,18 +6,20 @@ This is a local developer preview, not a verified production release.
 
 ## Install the preview
 
-- **Android:** `Build/SideLink-Android-0.2.0-preview.apk`. Android 8.0/API 26 or
+- **Android:** `Build/SideLink-Android-0.3.1-preview.apk`. Android 8.0/API 26 or
   newer; target API 35. Open the APK on the tablet and permit installation from
   that file source if Android asks. The APK has a persistent local preview
   signature, not a Play Store release identity. Keep `Build/Android/preview.keystore`
   backed up privately to install future preview updates without uninstalling.
-- **Windows:** `Build/SideLink-Windows-0.2.0-preview.exe`. Self-contained Windows
-  x64 app with .NET 10 and a separate FFmpeg encoder embedded. Windows 10/11 x64
-  are the intended targets; they have not been run-tested. The executable is
-  unsigned and Windows may show an unknown-publisher warning. Run it directly,
-  or click **Install SideLink** to copy it into the current user's Programs
-  directory and create a Start menu shortcut. No .NET installation is needed.
-- **Mac:** rebuilt `Build/SideLink.app`. Select Wi-Fi for an Android tablet.
+- **Windows:** `Build/Desktop/SideLink-0.3.0-Windows-x64-Setup.exe`. The shared
+  Electron/React interface includes the native .NET display engine and encoder.
+  Use the installer on Windows 11 Intel/AMD x64; no Node.js or .NET installation
+  is needed. This is an unsigned developer preview.
+- **Mac:** the shared desktop build is in `Build/Desktop/`. Choose the Apple
+  silicon or Intel build for your Mac. The original SwiftUI app is retained in
+  `Build/SideLink.app` for comparison during migration. Quit the old app before
+  opening the new one. The new bundle identity can require a fresh Screen
+  Recording grant. Permission persistence across updates still needs verification.
 - **iPad:** install the SideLinkReceiver scheme through Xcode as before. Existing
   protocol-2 receiver builds can pair with the Windows host; the rebuilt receiver
   also uses computer-neutral wording.
@@ -37,15 +39,18 @@ SideLink disconnects; disable it in Windows Display Settings or uninstall it
 through VDD Control when no longer needed. SideLink stops streaming if the
 selected display disappears or its layout changes.
 
-To uninstall the Windows app, quit it, delete `%LocalAppData%\Programs\SideLink`
-and its Start menu shortcut, then optionally delete `%LocalAppData%\SideLink`
-(downloaded setup and encoder cache). Remove the virtual driver separately.
+To uninstall the shared Windows app, use Windows Settings → Apps → Installed
+apps → SideLink → Uninstall. Optionally remove `%LocalAppData%\SideLink`
+(downloaded setup, logs and encoder cache). Remove the virtual driver separately.
+If you installed the old 0.2 native app manually, remove that old copy and its
+shortcut separately so you do not accidentally launch the previous interface.
 
 ## Connect
 
 1. Put the computer and tablet on a LAN that allows device-to-device traffic.
-2. Open the receiver and keep it in the foreground. Android automatically starts
-   receiving and shows its six-character code and IPv4 address.
+2. Open the receiver and keep it in the foreground. On Android, tap **Start
+   Receiving**. The code is visible before starting; the IP address appears once
+   the receiver is listening.
 3. Select the nearby tablet on the computer, or enter that address manually.
 4. Enter the current six-character code and Connect. Codes exclude 0, 1, I and O.
 5. On Mac, grant Screen Recording if needed. On Windows, first complete virtual
@@ -62,18 +67,31 @@ Neither shows a pairing countdown.
 |---|---|---|---|
 | Mac → iPad | Existing Swift TLS | Existing native tests | Pending |
 | Mac → Android | Swift TLS → Java ECDHE-PSK | Passed | Pending |
-| Windows → iPad | C# ECDHE-PSK → Swift TLS | Passed using C# protocol on macOS | Pending; no Windows PC |
+| Windows → iPad | C# ECDHE-PSK → Swift TLS | Passed using C# protocol on macOS | Pending on available Windows 11 x64 PC |
 | Windows → Android | C# → Java ECDHE-PSK | Passed using C# protocol on macOS | Pending |
 
-**The new cross-platform transport is Wi-Fi/LAN.** Existing Mac→iPad usbmux
-transport remains. Windows Apple USB tunnelling and Android accessory/ADB USB
-transport are not implemented. A USB tether/network interface can carry normal
-IP traffic if both operating systems expose it, but that path is not tested or
-certified. Do not interpret the Android UI's USB network wording as plug-and-play
-USB accessory support.
+**Wi-Fi/LAN is implemented for every host/receiver combination.** Mac→iPad
+USB uses the existing macOS usbmux transport. The 0.3 desktop adds Windows→iPad
+USB through Apple's local device service on loopback port 27015. Install/open
+Apple Devices, connect a USB-C data cable, unlock the iPad, accept Trust and keep
+SideLink receiving. Choose USB-C and the device, then enter its current code.
+The new Windows transport passed mock-service discovery/tunnel tests and the
+C# TLS stream adapter passed a real Java TLS exchange. A physical Windows USB
+session has **not** been verified. The 0.2 Windows build had no USB implementation;
+it could not pair over the cable.
 
-The Windows app uses a native WinForms interface, a supported virtual display's
-rectangle through FFmpeg gdigrab, and Media Foundation H.264 baseline encoding.
+Android accessory/ADB USB transport remains unimplemented. Use Wi-Fi for Android.
+An ordinary USB network interface can carry IP traffic if exposed by both systems,
+but that configuration is not certified. Auto mode tries USB first; Wi-Fi retry
+requires the fallback toggle and a selected network endpoint. Disconnect cancels
+that retry. This reconnects a session; it is not seamless frame-preserving handoff.
+
+Both desktop builds load the same React components, bundled Inter font and CSS
+from `Desktop/`, with system Light/Dark appearance. Electron exposes a restricted
+IPC bridge to native helpers: Swift on Mac and C# on Windows. The Windows engine
+uses a supported virtual display's rectangle through FFmpeg gdigrab and Media
+Foundation H.264 baseline encoding. The native WinForms frontend remains as a
+legacy fallback, but the new installer opens the shared frontend.
 The C# protocol layer has no Windows dependency and is exercised on this Mac.
 Android uses native Android views, NSD service advertising, a foreground TCP
 listener, Bouncy Castle TLS and MediaCodec H.264 decoding. It stops on backgrounding.
@@ -140,3 +158,31 @@ claimed by these preview artifacts.
 - [Bouncy Castle Java TLS](https://downloads.bouncycastle.org/java/docs/bctls-jdk18on-javadoc/org/bouncycastle/tls/PSKTlsServer.html)
 - [FFmpeg Media Foundation encoder](https://github.com/FFmpeg/FFmpeg/blob/n8.1/libavcodec/mfenc.c)
 - [FFmpeg Windows build recipes](https://github.com/BtbN/FFmpeg-Builds)
+
+## First Windows hardware test
+
+The available test PC is Windows 11 on Intel/AMD. Physical testing remains pending
+until the user runs the EXE on that PC; this build was cross-compiled on macOS.
+Follow `Docs/WINDOWS_TEST.md`. Use Compatibility quality for the first session.
+The Windows footer now has Diagnostics → Copy Diagnostics. Logs are local at
+`%LocalAppData%\SideLink\Logs\SideLink.log`, capped at roughly 1 MiB plus one
+previous file. They contain OS/runtime versions, display geometry, connection
+stages and errors. They do not record pairing codes, peer names or screen data;
+they are never uploaded automatically. Review them before sharing.
+
+
+## Installer filenames
+
+Run `Scripts/collect-installables.sh` after building to collect the current
+artifacts in the project-root `installables/` directory:
+
+- `Sidelink Mac Silicon.dmg`
+- `Sidelink Intel mac.dmg`
+- `Sidelink Windows.exe`
+- `Sidelink reciever android mobile.apk`
+
+Android 0.3.1 follows the supplied mobile reference: a tablet illustration,
+left-side introduction and status, right-side pairing card, Copy Code inside the
+code panel, one Start/Stop Receiving button and a New Pairing Code link. It uses
+system Light/Dark appearance and no countdown. Smaller windows stack the panels
+and scroll. Android accessory USB remains unavailable; the app describes Wi-Fi.

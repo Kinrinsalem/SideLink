@@ -46,12 +46,18 @@ public sealed class PairingClient(byte[] key):PskTlsClient(new BcTlsCrypto(new S
 }
 public sealed class Link:IDisposable
 {
-    private readonly TcpClient socket=new();private TlsClientProtocol? tls;
+    private TcpClient socket=new();private TlsClientProtocol? tls;
     public Stream Stream=>tls?.Stream??throw new InvalidOperationException();
     public void Connect(string host,string code,CancellationToken token,int port=Wire.Port)
     {
         socket.NoDelay=true;socket.ReceiveTimeout=10000;socket.SendTimeout=10000;
         using var cancel=token.Register(()=>socket.Dispose());socket.ConnectAsync(host,port,token).AsTask().GetAwaiter().GetResult();
+        tls=new TlsClientProtocol(socket.GetStream());tls.Connect(new PairingClient(Wire.Key(code)));socket.ReceiveTimeout=15000;
+    }
+    public void ConnectUsb(TcpClient connected,string code,CancellationToken token)
+    {
+        socket.Dispose();socket=connected;socket.ReceiveTimeout=10000;socket.SendTimeout=10000;
+        using var cancel=token.Register(()=>socket.Dispose());
         tls=new TlsClientProtocol(socket.GetStream());tls.Connect(new PairingClient(Wire.Key(code)));socket.ReceiveTimeout=15000;
     }
     public void Send(byte kind,byte[]? payload=null)=>Wire.Write(Stream,kind,payload??[]);

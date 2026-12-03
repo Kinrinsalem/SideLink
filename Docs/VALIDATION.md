@@ -77,3 +77,69 @@ The packaged application passes ad-hoc code-signature verification. LaunchServic
 - Mac Debug build passed. Nested debug/preview dylibs and the containing app are signed inside-out, and strict signature verification passed.
 - Created Build/SideLink-0.1.0.dmg using an HFS+ staging image and compressed UDZO conversion; hdiutil checksum verification passed. Includes the app, an Applications symlink and installation notes.
 - Permission persistence and Finder drag-install were not exercised on the user's desktop. No privacy database or system permission was modified.
+
+
+## Android and Windows preview — 2026-10-27
+
+- Android APK builds for minSdk 26 / targetSdk 35; APK v2 and v3 signature verification passes.
+- Windows x64 self-contained EXE cross-compiles successfully with .NET SDK 10.0.100.
+- Updated Mac and generic iPad targets compile successfully; all ten Swift protocol tests pass.
+- Production Java and C# code passes normalization, deterministic PBKDF2, malformed framing and AVCC/fragmented Annex-B checks.
+- Real TLS 1.2 ECDHE-PSK exchanges pass for Swift host → Java receiver, C# host → Java receiver, and C# host → Swift receiver, including a 100 KB payload. C#/Java wrong-code authentication is rejected.
+- Fixed the Java server's certificate-status extension advertisement, which caused Apple's PSK parser to reject ServerHello. Tested without reducing the required cipher suite.
+- Android decoder output drains independently of packet arrival. Absolute handshake and incomplete-packet idle deadlines are implemented. These Android media/lifecycle paths have not been run-tested.
+- Android emulator startup did not complete in this environment; no Android UI or hardware decode result is claimed.
+- A Windows 11 Intel/AMD test PC is now available to the user. Its driver, UI, capture/encoder, LAN discovery and Windows → iPad display session are **pending user execution**, not passed.
+- Windows preview includes local rotating diagnostic logs and a Copy Diagnostics action. No screen content or pairing codes are intentionally logged. The EXE remains unsigned.
+- New cross-platform transport is Wi-Fi/LAN. Windows Apple USB tunnelling and Android USB accessory transport remain unimplemented.
+
+Logs: `Build/Validation/cross-platform.log`, `windows-build.log`, `android-build.log`,
+`swift-protocol.log`, `mac-cross-platform-build.log`, `ipad-cross-platform-build.log`.
+Hardware test steps: [WINDOWS_TEST.md](WINDOWS_TEST.md).
+
+## Shared Electron desktop preview — 2026-10-29
+
+- React/Vite production build and three Node bridge tests pass. Tests cover
+  command validation/allowlisting, fragmented pipe messages, native command
+  responses, EOF shutdown and helper failure propagation.
+- Swift desktop helpers compile for arm64 and x86_64. The arm64 helper starts,
+  emits actual discovery state, answers Refresh and exits cleanly on stdin EOF.
+- The C# headless helper publishes for win-x64. Windows→iPad USB is now implemented;
+  tests cover USB-only discovery, fragmented plist replies, port byte order,
+  a bidirectional tunnel, disappeared devices and oversized-response rejection.
+- Cross-platform protocol suite passes: Java/C# framing/KDF; Swift→Java,
+  C#→Java and C#→Swift encrypted 100 KB exchanges; C# TLS over a supplied tunnel
+  socket; wrong-code rejection. A mocked USB service is not a physical USB test.
+- Windows NSIS installer builds with bundled native helper, correct SideLink
+  icon/version resources, local renderer/preload/main code and third-party notices.
+  No test fixtures are included in app.asar. Windows execution remains unverified.
+- Apple silicon and Intel DMGs build, pass strict deep signature verification
+  and hdiutil checksum verification. Electron reports macOS 13.0 minimum.
+- Chromium UI automation and packaged Electron automation failed to launch in
+  this execution environment. No successful visual/interactive window validation
+  is claimed. Tests and logs are in Desktop/tests and Build/Validation.
+- Physical display streaming, Apple Devices USB service compatibility, Windows
+  driver setup, reconnect behavior and macOS permission persistence remain tests
+  on the user's machines. The native 0.2 frontend had no Windows USB transport.
+
+
+## Android mobile reference UI and installer collection — 2026-10-31
+
+- Rebuilt Android setup to follow the supplied tablet screenshot, with an
+  outlined tablet hero, two-column landscape layout, left-aligned card header,
+  Copy Code inside the pairing panel and a single prominent receiving button.
+  The small-screen layout stacks and scrolls; system appearance selects the
+  palette and matching native dialog theme. No pairing countdown is shown.
+- Added explicit Start/Stop Receiving. The initial displayed code is passed to
+  the receiver and used to derive its TLS key; automatic code rotation while
+  listening remains unchanged. A receiver startup failure restores Start
+  Receiving. Backgrounding stops the receiver and invalidates queued UI events.
+- APK versionCode 2 / 0.3.1-preview compiles, aligns and verifies with v2/v3
+  signatures. Its signer SHA-256 matches the earlier APK, allowing an update.
+  Inspected the APK for the bundled valid Inter variable TrueType font, license,
+  compiled classes, API 26 minimum and API 35 target.
+- Local ADB starts, but the isolated Android emulator exits with status 132
+  before boot. No Android visual/device streaming test is claimed.
+- The three desktop installers are unchanged copies of the verified 0.3.0
+  artifacts. The rebuilt Android APK and all desktop installers are collected
+  under the exact requested names by Scripts/collect-installables.sh.

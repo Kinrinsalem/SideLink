@@ -37,5 +37,6 @@ def pair(server,client):
 pair(j+['serve'],s)
 pair(j+['serve'],d+['client'])
 pair(s+['server'],d+['client'])
+pair(j+['serve'],d+['usbclient'])
 pair(j+['reject'],d+['reject'])
 print('PASS all cross-platform interoperability checks')

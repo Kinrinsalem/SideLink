@@ -24,5 +24,5 @@ done
 if [[ ! -f "$out/preview.keystore" ]]; then
   "$java_path/bin/keytool" -genkeypair -keystore "$out/preview.keystore" -storepass android -keypass android -alias sidelink-preview -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=SideLink Local Preview'
 fi
-"$java_path/bin/java" -jar "$build_tools/lib/apksigner.jar" sign --ks "$out/preview.keystore" --ks-pass pass:android --out Build/SideLink-Android-0.2.0-preview.apk "$out/aligned.apk"
-"$java_path/bin/java" -jar "$build_tools/lib/apksigner.jar" verify --verbose Build/SideLink-Android-0.2.0-preview.apk
+"$java_path/bin/java" -jar "$build_tools/lib/apksigner.jar" sign --ks "$out/preview.keystore" --ks-pass pass:android --out Build/SideLink-Android-0.3.1-preview.apk "$out/aligned.apk"
+"$java_path/bin/java" -jar "$build_tools/lib/apksigner.jar" verify --verbose Build/SideLink-Android-0.3.1-preview.apk
