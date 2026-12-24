@@ -142,9 +142,13 @@ vectors, framing limits and fragmented Annex-B access units, then performs TLS
 exchanges on temporary loopback ports. These checks do not capture the desktop.
 Build logs and test results are in `Build/Validation`.
 
-Third-party notices are in `ThirdParty/NOTICES.txt` and embedded in both apps.
-Tap SideLink's heading on Android, or Notices in Windows. The external driver is
-MIT licensed; FFmpeg is the LGPL build, invoked as a separate process. Before
+## Distribution
+
+SideLink's [MIT license](../LICENSE) is bundled with new builds. The desktop
+packages include [desktop notices](../ThirdParty/NOTICES.txt) and the APK
+includes [Android notices](../Android/assets/THIRD-PARTY-NOTICES.txt).
+Tap SideLink's heading on Android to read its third-party notices. The external
+driver uses MIT. Windows runs the LGPL build of FFmpeg as a separate process. Before
 public distribution, finalize release signing, archive corresponding FFmpeg and
 linked dependency sources/build recipes alongside the binary, and complete the
 physical-device test matrix. No production installer or driver certification is

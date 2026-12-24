@@ -14,7 +14,9 @@ for artifact in bcprov bcutil bctls; do
   fi
 done
 "$build_tools/aapt2" compile --dir Android/res -o "$out/resources.zip"
-"$build_tools/aapt2" link -o "$out/unsigned.apk" --manifest Android/AndroidManifest.xml -I "$android_jar" -A Android/assets --java "$out/generated" "$out/resources.zip"
+mkdir -p "$out/license-assets"
+cp LICENSE "$out/license-assets/SideLink-MIT.txt"
+"$build_tools/aapt2" link -o "$out/unsigned.apk" --manifest Android/AndroidManifest.xml -I "$android_jar" -A Android/assets -A "$out/license-assets" --java "$out/generated" "$out/resources.zip"
 "$java_path/bin/javac" --release 8 -cp "$android_jar:Build/Dependencies/*" -d "$out/classes" "$out/generated/app/sidelink/receiver/R.java" Android/src/app/sidelink/receiver/*.java
 "$java_path/bin/jar" cf "$out/classes.jar" -C "$out/classes" .
 "$java_path/bin/java" -Xmx3g -cp "$build_tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib "$android_jar" --output "$out/dex" "$out/classes.jar" Build/Dependencies/bcprov.jar Build/Dependencies/bcutil.jar Build/Dependencies/bctls.jar

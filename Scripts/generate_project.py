@@ -25,6 +25,7 @@ for folder in ('Shared', 'Mac', 'iPad'):
         relative = str(path.relative_to(ROOT))
         kind = {'.swift':'sourcecode.swift', '.m':'sourcecode.c.objc', '.h':'sourcecode.c.h', '.xcassets':'folder.assetcatalog'}[path.suffix]
         file_ids[relative] = add('file:' + relative, isa='PBXFileReference', lastKnownFileType=kind, path=relative, sourceTree='<group>')
+license_id = add('file:LICENSE', isa='PBXFileReference', lastKnownFileType='text', path='LICENSE', sourceTree='<group>')
 products = []
 targets = []
 for platform, name, bundle in [('Mac', 'SideLink', 'app.sidelink.mac'), ('iPad', 'SideLinkReceiver', 'app.sidelink.receiver')]:
@@ -34,6 +35,7 @@ for platform, name, bundle in [('Mac', 'SideLink', 'app.sidelink.mac'), ('iPad',
     sources = add(name + ':sources', isa='PBXSourcesBuildPhase', buildActionMask='2147483647', files=buildfiles, runOnlyForDeploymentPostprocessing='0')
     frameworks = add(name + ':frameworks', isa='PBXFrameworksBuildPhase', buildActionMask='2147483647', files=[], runOnlyForDeploymentPostprocessing='0')
     resourcefiles = [add(name + ':resource:' + p, isa='PBXBuildFile', fileRef=file_ids[p]) for p in file_ids if p.startswith(platform + '/') and p.endswith('.xcassets')]
+    resourcefiles.append(add(name + ':resource:LICENSE', isa='PBXBuildFile', fileRef=license_id))
     resources = add(name + ':resources', isa='PBXResourcesBuildPhase', buildActionMask='2147483647', files=resourcefiles, runOnlyForDeploymentPostprocessing='0')
     product = add(name + ':product', isa='PBXFileReference', explicitFileType='wrapper.application', includeInIndex='0', path=name + '.app', sourceTree='BUILT_PRODUCTS_DIR')
     products.append(product)
@@ -64,7 +66,7 @@ product_group = add('products', isa='PBXGroup', children=products, name='Product
 groups = []
 for folder in ('Shared', 'Mac', 'iPad'):
     groups.append(add('group:' + folder, isa='PBXGroup', children=[v for p,v in file_ids.items() if p.startswith(folder + '/')], name=folder, sourceTree='<group>'))
-root_group = add('root-group', isa='PBXGroup', children=groups + [product_group], sourceTree='<group>')
+root_group = add('root-group', isa='PBXGroup', children=groups + [license_id, product_group], sourceTree='<group>')
 project_configs = [add('project:' + c, isa='XCBuildConfiguration', buildSettings={'ALWAYS_SEARCH_USER_PATHS':'NO', 'CLANG_ENABLE_MODULES':'YES', 'GCC_C_LANGUAGE_STANDARD':'gnu17', 'CLANG_WARN_DOCUMENTATION_COMMENTS':'YES', 'GCC_WARN_64_TO_32_BIT_CONVERSION':'YES'}, name=c) for c in ['Debug','Release']]
 project_list = add('project:configs', isa='XCConfigurationList', buildConfigurations=project_configs, defaultConfigurationIsVisible='0', defaultConfigurationName='Release')
 project = add('project', isa='PBXProject', attributes={'LastUpgradeCheck':'2700', 'BuildIndependentTargetsInParallel':'YES'}, buildConfigurationList=project_list, compatibilityVersion='Xcode 14.0', developmentRegion='en', hasScannedForEncodings='0', knownRegions=['en','Base'], mainGroup=root_group, productRefGroup=product_group, projectDirPath='', projectRoot='', targets=targets)

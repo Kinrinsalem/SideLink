@@ -11,6 +11,15 @@ xcuserdata/
 **/bin/
 **/obj/
 *.keystore
+*.jks
+*.p12
+*.pfx
+*.p8
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+!.env.example
 
 # Shared desktop build output
 Desktop/node_modules/

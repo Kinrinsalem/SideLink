@@ -1,6 +1,7 @@
 {
   "name": "sidelink-desktop",
   "version": "0.3.0",
+  "license": "MIT",
   "description": "SideLink \u2014 extend your display",
   "author": "SideLink",
   "private": true,
@@ -69,6 +70,10 @@
       "artifactName": "SideLink-${version}-Windows-x64-Setup.${ext}"
     },
     "extraResources": [
+      {
+        "from": "../LICENSE",
+        "to": "licenses/SideLink-MIT.txt"
+      },
       {
         "from": "../ThirdParty",
         "to": "licenses"

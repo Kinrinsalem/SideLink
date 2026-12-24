@@ -1,4 +1,4 @@
-SideLink 0.2.0 preview — Third-party notices
+SideLink — Third-party notices
 
 Bouncy Castle Java 1.83 and C# 2.6.2
 Copyright (c) The Legion of the Bouncy Castle Inc.

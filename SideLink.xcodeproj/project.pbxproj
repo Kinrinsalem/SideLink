@@ -22,6 +22,8 @@
 		F97BD5ADDA231EE9AF29B78A /* Mac/HostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CA42ED54044153FA4467E2 /* Mac/HostModel.swift */; };
 		FA4868CD7A1D2EEDE9D65B5C /* Shared/SecureConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */; };
 		FB448B4F89D865B45165657E /* Shared/SecureConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD1B9150AE2B0E973C8F077 /* Shared/SecureConnection.swift */; };
+		021530E0534EBD6E101A99E1 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = BCB338BF6A2FB49A0486CA60 /* LICENSE */; };
+		78B0CF95950865D996DF43DD /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = BCB338BF6A2FB49A0486CA60 /* LICENSE */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +43,7 @@
 		EBC9050CC297B66A2A1933B5 /* SideLinkReceiver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SideLinkReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA6572B7172406B02FCBDC48 /* Mac/SideLinkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/SideLinkApp.swift; sourceTree = "<group>"; };
 		FD8F83A647B387F8933693AA /* Mac/VideoEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/VideoEncoder.swift; sourceTree = "<group>"; };
+		BCB338BF6A2FB49A0486CA60 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -82,6 +85,7 @@
 				44C7E229889FE9D1BB841A79 /* Shared */,
 				355A5152B583BA6E939F50B0 /* Mac */,
 				50E468CE720F70CB13B55E9F /* iPad */,
+				BCB338BF6A2FB49A0486CA60 /* LICENSE */,
 				FBDC4F23F93125BBEEAE800C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -186,6 +190,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2F7066ABCEF18668469D1261 /* Mac/Assets.xcassets in Resources */,
+				021530E0534EBD6E101A99E1 /* LICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,6 +199,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				61495CE1C1AB54364562D370 /* iPad/Assets.xcassets in Resources */,
+				78B0CF95950865D996DF43DD /* LICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
