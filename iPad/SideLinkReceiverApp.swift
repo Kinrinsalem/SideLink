@@ -117,11 +117,19 @@ struct ReceiverView: View {
                 Text("Refreshes in \(model.codeSecondsRemaining / 60):\(String(format: "%02d", model.codeSecondsRemaining % 60))")
                     .font(.caption).foregroundColor(.secondary)
                 Button {
-                    UIPasteboard.general.string = model.pairingKey
-                    model.copiedKey = true
+                    model.copyPairingCode()
                 } label: {
-                    Label(model.copiedKey ? "Copied" : "Copy Code", systemImage: model.copiedKey ? "checkmark" : "doc.on.doc")
-                }.font(.subheadline).buttonStyle(.borderless)
+                    Label {
+                        Text("Copy Code")
+                    } icon: {
+                        ZStack {
+                            Image(systemName: "doc.on.doc").opacity(model.copiedKey ? 0 : 1)
+                            Image(systemName: "checkmark").opacity(model.copiedKey ? 1 : 0)
+                        }.accessibilityHidden(true)
+                    }
+                }
+                .font(.subheadline).buttonStyle(.borderless)
+                .disabled(model.pairingKey.isEmpty)
             }
             .padding(.vertical, 20)
             .frame(maxWidth: .infinity)

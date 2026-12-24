@@ -16,6 +16,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private View setup;
     private TextView codeView,status,detail;
     private Button receiveButton,copyButton,disconnect;
+    private final Runnable restoreCopyIcon = () -> setCopyIcon("copy");
     private Receiver receiver;
     private long generation;
     private boolean foreground,requested;
@@ -91,9 +92,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         codePanel.addView(codeView,new LinearLayout.LayoutParams(-1,dp(44)));
         copyButton=button("Copy Code",false,()->{
             ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("SideLink pairing code",code));
-            copyButton.setText("Copied");copyButton.postDelayed(()->copyButton.setText("Copy Code"),1800);
+            copyButton.removeCallbacks(restoreCopyIcon);
+            setCopyIcon("checkmark");
+            copyButton.postDelayed(restoreCopyIcon, 1800);
         });
-        GlyphDrawable copyIcon=new GlyphDrawable("copy",blue);copyIcon.setBounds(0,0,dp(17),dp(17));copyButton.setCompoundDrawablesRelative(copyIcon,null,null,null);copyButton.setCompoundDrawablePadding(dp(6));
+        setCopyIcon("copy");
+        copyButton.setCompoundDrawablePadding(dp(6));
         codePanel.addView(copyButton,new LinearLayout.LayoutParams(-2,dp(48)));box.addView(codePanel,new LinearLayout.LayoutParams(-1,-2));
         receiveButton=button("Start Receiving",true,()->{if(requested){stop();updateStopped();}else{requested=true;start();}});
         LinearLayout.LayoutParams primarySize=new LinearLayout.LayoutParams(-1,dp(56));primarySize.topMargin=dp(20);box.addView(receiveButton,primarySize);
@@ -125,7 +129,18 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary?0x33FFFFFF:0x220091FF),primary?round(blue,28):null,round(Color.WHITE,28)));
         button.setOnClickListener(v->action.run());return button;
     }
-    private void setCode(String value){code=value;codeView.setText(value);codeView.setContentDescription("Pairing code "+value);}
+    private void setCopyIcon(String kind) {
+        GlyphDrawable icon = new GlyphDrawable(kind, blue);
+        icon.setBounds(0, 0, dp(17), dp(17));
+        copyButton.setCompoundDrawablesRelative(icon, null, null, null);
+    }
+    private void setCode(String value) {
+        if (!value.equals(code)) {
+            copyButton.removeCallbacks(restoreCopyIcon);
+            setCopyIcon("copy");
+        }
+        code=value;codeView.setText(value);codeView.setContentDescription("Pairing code "+value);
+    }
     private void updateStopped(){status.setText("Receiver stopped");detail.setText("Start receiving when you’re ready.");receiveButton.setText("Start Receiving");}
     private void start(){
         if(!requested||!foreground||receiver!=null||!surface.getHolder().getSurface().isValid())return;
@@ -156,6 +171,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     }
     private static void glyph(Canvas canvas,String kind,Paint paint){
         if(kind.equals("tablet")){canvas.drawRoundRect(3,6,29,26,2.5f,2.5f,paint);canvas.drawLine(11,23.5f,21,23.5f,paint);}
+        else if(kind.equals("checkmark")){
+            paint.setStrokeWidth(2.8f);
+            canvas.drawLine(5,17,12,24,paint);
+            canvas.drawLine(12,24,27,8,paint);
+        }
         else if(kind.equals("copy")){canvas.drawRoundRect(6,10,21,28,2,2,paint);canvas.drawRoundRect(12,4,26,22,2,2,paint);}
         else{canvas.drawRoundRect(8,14,24,28,2,2,paint);canvas.drawArc(11,4,21,21,180,180,false,paint);}
     }

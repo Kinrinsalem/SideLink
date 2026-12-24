@@ -9,7 +9,7 @@ Native Mac and Windows hosts, with iPad and Android receivers, for an extended d
 The new desktop preview uses one Electron/React interface on Mac and Windows.
 Build and packaging instructions are in [Docs/DESKTOP.md](Docs/DESKTOP.md).
 The Windows installer is `Build/Desktop/SideLink-0.3.0-Windows-x64-Setup.exe`;
-Android remains `Build/SideLink-Android-0.3.1-preview.apk`.
+Android remains `Build/SideLink-Android-0.3.3-preview.apk`.
 See [the Windows test guide](Docs/WINDOWS_TEST.md) for Wi-Fi and the new iPad USB path.
 
 ## Open the project

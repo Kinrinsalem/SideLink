@@ -1,4 +1,4 @@
-# SideLink cross-platform preview — desktop 0.3.0 / Android receiver 0.3.1
+# SideLink cross-platform preview — desktop 0.3.0 / Android receiver 0.3.3
 
 The Android receiver and Windows host use protocol 2, unchanged on the wire from
 the Mac/iPad apps. There is no shared account, cloud relay or analytics service.
@@ -6,7 +6,7 @@ This is a local developer preview, not a verified production release.
 
 ## Install the preview
 
-- **Android:** `Build/SideLink-Android-0.3.1-preview.apk`. Android 8.0/API 26 or
+- **Android:** `Build/SideLink-Android-0.3.3-preview.apk`. Android 8.0/API 26 or
   newer; target API 35. Open the APK on the tablet and permit installation from
   that file source if Android asks. The APK has a persistent local preview
   signature, not a Play Store release identity. Keep `Build/Android/preview.keystore`
@@ -181,7 +181,7 @@ artifacts in the project-root `installables/` directory:
 - `Sidelink Windows.exe`
 - `Sidelink reciever android mobile.apk`
 
-Android 0.3.1 follows the supplied mobile reference: a tablet illustration,
+Android 0.3.3 follows the supplied mobile reference: a tablet illustration,
 left-side introduction and status, right-side pairing card, Copy Code inside the
 code panel, one Start/Stop Receiving button and a New Pairing Code link. It uses
 system Light/Dark appearance and no countdown. Smaller windows stack the panels

@@ -6,8 +6,9 @@ import Security
 @MainActor final class ReceiverModel: ObservableObject {
     @Published var showControls = true
     @Published var confirmKeyRotation = false
-    @Published var copiedKey = false
+    @Published private(set) var copiedKey = false
     @Published var pairingKey = ""
+    private var copyReset: Task<Void, Never>?
     @Published var codeSecondsRemaining = 300
     @Published var listening = false
     @Published var connected = false
@@ -39,6 +40,18 @@ import Security
         guard !connected, !refreshingCode else { return }
         codeSecondsRemaining = pairingWindow.secondsRemaining()
         if codeSecondsRemaining == 0 { rotateKey() }
+    }
+
+    func copyPairingCode() {
+        guard !pairingKey.isEmpty else { return }
+        UIPasteboard.general.string = pairingKey
+        copyReset?.cancel()
+        copiedKey = true
+        copyReset = Task { [weak self] in
+            do { try await Task.sleep(nanoseconds: 1_800_000_000) }
+            catch { return }
+            self?.copiedKey = false
+        }
     }
 
     func start() {
@@ -145,9 +158,11 @@ import Security
         guard !refreshingCode else { return }
         let resume = listening
         stop()
+        copyReset?.cancel()
+        copiedKey = false
         refreshingCode = true
         do {
-            pairingKey = try LinkSecurity.newKey(); copiedKey = false
+            pairingKey = try LinkSecurity.newKey()
             pairingWindow = PairingWindow(); codeSecondsRemaining = 300
             status = "New Pairing Code"
             detail = "Enter this six-character code on your Mac."

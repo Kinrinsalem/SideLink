@@ -143,3 +143,29 @@ Hardware test steps: [WINDOWS_TEST.md](WINDOWS_TEST.md).
 - The three desktop installers are unchanged copies of the verified 0.3.0
   artifacts. The rebuilt Android APK and all desktop installers are collected
   under the exact requested names by Scripts/collect-installables.sh.
+
+## Android receiver 0.3.2-preview (versionCode 3)
+
+- Android Studio Device Manager launched Sidelink Tab, a Pixel Tablet profile
+  running Android 17 (API 37.0, ARM64, 2560 × 1600). This worked after the
+  earlier headless command failed. Launch the profile in Studio for retesting.
+- Installed 0.3.1 and updated to 0.3.2 in place. Verified APK v2/v3 signatures,
+  both system appearances, Start/Stop Receiving and a new six-character code.
+- Forwarded a temporary local ADB port to receiver port 9847. The receiver
+  rejected an incorrect code. Test clients using the Windows C# protocol library
+  on macOS and the Mac Swift connection sources each sent 180 H.264 test frames
+  at 960 × 600. The receiver acknowledged all frames and displayed both streams.
+  After each explicit stop it showed Ready to reconnect and its IP addresses.
+- Screenshots in Build/Validation include android-032-dark.png, android-032-light.png,
+  windows-protocol-final.png and mac-protocol-final.png. No physical Wi-Fi
+  discovery, USB, desktop capture, Windows runtime, virtual display driver or
+  physical tablet performance was tested by this exercise.
+
+## Copy Code feedback — Android 0.3.3-preview (versionCode 4) and iPad
+
+- Updated the Sidelink Tab Android 17 emulator in place. Verified that the
+  Copy Code text stays fixed and the icon changes to a checkmark for 1.8
+  seconds. Repeating the tap restarts the interval. The button matched its
+  original screenshot after both single and repeated taps.
+- The unsigned iPad receiver build succeeded for a generic iOS device.
+  The iPad behavior still needs an on-device check.

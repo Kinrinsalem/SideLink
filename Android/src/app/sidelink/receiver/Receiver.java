@@ -26,27 +26,38 @@ final class Receiver implements AutoCloseable {
                 if(System.nanoTime()>=expires||attempts>=5)rotate();
                 Socket socket;try{socket=server.accept();}catch(SocketTimeoutException timeout){continue;}
                 peer=socket;if(!running.get()){socket.close();break;}attempts++;
+                boolean paired=false;
                 try(Socket owned=socket;VideoDecoder decoder=new VideoDecoder(surface,()->events.video(true))){
                     events.state("Pairing…","Checking the six-character code.");
                     TlsServerProtocol tls=PairingTls.accept(socket,key);
+                    paired=true;
                     JSONObject hello=new JSONObject().put("version",2).put("name",Build.MODEL).put("width",width).put("height",height);
                     OutputStream out=tls.getOutputStream();Wire.write(out,1,hello.toString().getBytes("UTF-8"));
                     events.state("Connected securely","Waiting for your extended desktop…");
                     java.util.concurrent.atomic.AtomicLong lastPacket=new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
                     java.util.Timer watchdog=new java.util.Timer(true);
                     watchdog.scheduleAtFixedRate(new java.util.TimerTask(){public void run(){if(System.nanoTime()-lastPacket.get()>15_000_000_000L){try{owned.close();}catch(IOException ignored){}}}},1000,1000);
-                    try { while(running.get()){
+                    try { session: while(running.get()){
                         Wire.Packet p=Wire.read(tls.getInputStream());lastPacket.set(System.nanoTime());
                         switch(p.kind){
                             case 2:decoder.configure(p.payload);break;
                             case 3:decoder.frame(p.payload);Wire.write(out,4,new byte[0]);break;
                             case 5:Wire.write(out,6,new byte[0]);break;
                             case 6:break;
-                            case 7:throw new EOFException("The computer disconnected.");
+                            case 7:break session;
                             default:throw new IOException("Unexpected host message");
                         }
                     }} finally {watchdog.cancel();}
-                }catch(Exception ex){if(running.get())events.state("Ready to reconnect",ex instanceof SocketTimeoutException?"The computer stopped responding. Check the connection.":"Connection ended. Check the current code and try again.");}
+                    if(running.get())events.state("Ready to reconnect",addresses());
+                }catch(Exception ex){
+                    if(running.get()){
+                        String message;
+                        if(ex instanceof SocketTimeoutException)message="The computer stopped responding. Check the connection.";
+                        else if(!paired)message="Pairing failed. Check the current code and try again.";
+                        else message="Connection ended. Reconnect from your computer.";
+                        events.state("Ready to reconnect",message);
+                    }
+                }
                 finally{peer=null;events.video(false);}
             }
         }catch(Exception ex){if(running.get())events.state("Couldn’t start receiving",ex.getMessage()==null?"Check Local Network permission and retry.":ex.getMessage());}

@@ -43,7 +43,7 @@ There is no need to disable Secure Boot or enable Windows test-signing mode.
 5. Move a simple window, such as Notepad, onto the extra display using Windows
    Display Settings to arrange it. The iPad should show that separate desktop.
 
-To test Android instead, install `SideLink-Android-0.3.1-preview.apk` on the tablet
+To test Android instead, install `SideLink-Android-0.3.3-preview.apk` on the tablet
 and tap **Start Receiving**, then follow the same pairing steps. For Mac → Android, select Wi-Fi in the Mac app.
 
 ## 4. Try Windows → iPad over USB-C
